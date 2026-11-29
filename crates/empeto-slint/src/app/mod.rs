@@ -757,21 +757,10 @@ impl Controller {
             .list_plans_full()?
             .into_iter()
             .map(|p| {
-                let n: usize = p.days.iter().map(|d| d.exercises.len()).sum();
-                let org = match p.plan.schedule_type {
-                    ScheduleType::Weekday => {
-                        let mask = p.days.iter().fold(0u8, |m, d| m | d.day.weekdays);
-                        if mask == 0 { tr("Dias da semana").to_string() } else { weekdays_text(mask) }
-                    }
-                    ScheduleType::Sequence => trf!(
-                        "Sequência {}",
-                        p.days.iter().map(|d| d.day.name.clone()).collect::<Vec<_>>().join(" → ")
-                    ),
-                };
                 PlanRow {
                     id: p.plan.id as i32,
                     name: ss(&p.plan.name),
-                    subtitle: ss(trf!("{} dia(s) · {} exercício(s) · {}", p.days.len(), n, org)),
+                    subtitle: ss(plan_subtitle(&p)),
                     active: p.plan.active,
                     favorite: p.plan.favorite,
                 }
@@ -2427,15 +2416,9 @@ impl Controller {
             .iter()
             .map(|s| HistRow {
                 id: s.id as i32,
-                date: ss(capitalize(&fmt_date_time(s.started_at))),
-                title: ss(format!("{} — {}", s.plan_name, s.schedule_name)),
-                subtitle: ss(trf!(
-                    "{} exercício(s) · {} série(s) · volume {}{}",
-                    s.exercises,
-                    s.sets,
-                    fmt_volume(s.volume_g, unit),
-                    s.ended_at.map(|e| format!(" · {}", fmt_minutes(e - s.started_at))).unwrap_or_default()
-                )),
+                date: ss(session_date(s)),
+                title: ss(session_title(s)),
+                subtitle: ss(session_subtitle(s, unit)),
             })
             .collect();
         let evo: Vec<HistExRow> = self
@@ -2445,7 +2428,7 @@ impl Controller {
             .map(|h| HistExRow {
                 key: ss(&h.key),
                 name: ss(&h.name),
-                detail: ss(trf!("{} sessão(ões) · última em {}", h.sessions, fmt_date_short(h.last_at))),
+                detail: ss(history_exercise_detail(&h)),
             })
             .collect();
         let summary = if list.is_empty() { String::new() } else { trf!("{} sessão(ões) concluída(s)", total) };
@@ -2696,94 +2679,21 @@ impl Controller {
         let Some(id) = self.detail_id else { return Ok(()) };
         let f = self.db.get_session_full(id)?;
         let unit = self.prefs.unit;
-        // intervalos entre séries (inclui execução) a partir dos horários de conclusão
-        let mut times: Vec<(Id, i64)> = f
+        let d = session_detail(&f, unit);
+        let exercises: Vec<DetailEx> = d
             .exercises
-            .iter()
-            .flat_map(|e| e.sets.iter().filter_map(|s| s.completed_at.map(|t| (s.id, t))))
-            .collect();
-        times.sort_by_key(|x| x.1);
-        let mut interval: HashMap<Id, i64> = HashMap::new();
-        for w in times.windows(2) {
-            interval.insert(w[1].0, (w[1].1 - w[0].1) / 1000);
-        }
-        let exercises: Vec<DetailEx> = f
-            .exercises
-            .iter()
-            .map(|e| {
-                let badge = match e.substitution {
-                    SubstitutionType::None => String::new(),
-                    SubstitutionType::Temporary => trf!("Substituiu {} (só nesta sessão)", e.original_name),
-                    SubstitutionType::Permanent => trf!("Substituiu {} (permanente)", e.original_name),
-                };
-                let mut lines: Vec<SharedString> = e
-                    .sets
-                    .iter()
-                    .map(|s| {
-                        let actual = match (s.actual_load_g, s.actual_reps) {
-                            (Some(l), Some(r)) => trf!("{} × {}", format_load_unit(l, unit), r),
-                            _ => tr("não registrada").to_string(),
-                        };
-                        let rest = match s.rest_taken_s {
-                            Some(secs) => trf!(" · descanso {}", format_duration_s(secs)),
-                            None => interval
-                                .get(&s.id)
-                                .map(|secs| trf!(" · intervalo {}", format_duration_s(*secs)))
-                                .unwrap_or_default(),
-                        };
-                        ss(trf!(
-                            "Série {}{}: {}  (plan. {}{}){}",
-                            s.set_number,
-                            if s.kind == SetKind::Normal { String::new() } else { format!(" [{}]", s.kind.label()) },
-                            format!(
-                                "{}{}{}",
-                                actual,
-                                s.rpe.map(|r| format!(" · RPE {}", fmt_rpe(r))).unwrap_or_default(),
-                                s.rir.map(|r| format!(" · RIR {}", r)).unwrap_or_default()
-                            ),
-                            if s.planned_load_g > 0 { trf!("{} × ", format_load_unit(s.planned_load_g, unit)) } else { String::new() },
-                            format_reps(s.planned_reps_min, s.planned_reps_max),
-                            rest
-                        ))
-                    })
-                    .collect();
-                if lines.is_empty() {
-                    lines.push(ss(tr("Não realizado nesta sessão.")));
-                }
-                DetailEx {
-                    title: ss(&e.performed_name),
-                    subtitle: ss(format!(
-                        "{}{}{}",
-                        e.muscle_focus,
-                        if e.exercise_type.is_empty() { String::new() } else { format!(" · {}", e.exercise_type) },
-                        if e.rest_seconds > 0 { trf!(" · descanso planejado {}", format_duration_s(e.rest_seconds)) } else { String::new() }
-                    )),
-                    badge: ss(badge),
-                    lines: model(lines),
-                    notes: ss(&e.notes),
-                }
+            .into_iter()
+            .map(|e| DetailEx {
+                title: ss(e.title),
+                subtitle: ss(e.subtitle),
+                badge: ss(e.badge),
+                lines: model(e.lines.into_iter().map(ss).collect()),
+                notes: ss(e.notes),
             })
             .collect();
-        let when = match f.session.ended_at {
-            Some(end) => format!(
-                "{} · {}–{} ({})",
-                capitalize(&cal::date_long(local_date_of(f.session.started_at))),
-                local_time_of(f.session.started_at),
-                local_time_of(end),
-                fmt_minutes(end - f.session.started_at)
-            ),
-            None => trf!("{} · em andamento", capitalize(&cal::date_long(local_date_of(f.session.started_at)))),
-        };
-        let mut summary = trf!(
-            "{} série(s) · volume {}",
-            f.completed_sets(),
-            fmt_volume(f.volume_g(), unit)
-        );
-        if let Some(fl) = f.session.feeling {
-            summary.push_str(&trf!(" · treino: {}", crate::history::analytics::feeling_label(fl)));
-        }
+        let (when, summary) = (d.when, d.summary);
         self.with_bridge(|b| {
-            b.set_detail_title(ss(format!("{} — {}", f.session.plan_name, f.session.schedule_name)));
+            b.set_detail_title(ss(d.title));
             b.set_detail_subtitle(ss(when));
             b.set_detail_summary(ss(summary));
             b.set_detail_notes(ss(&f.session.notes));
@@ -4609,14 +4519,6 @@ fn plan_group_info(list: &[PlanExercise], i: usize) -> (String, i32, bool, bool)
     }
 }
 
-fn fmt_rpe(v: f64) -> String {
-    if v.fract() == 0.0 {
-        format!("{}", v as i64)
-    } else {
-        format!("{:.1}", v).replace('.', &crate::i18n::decimal_sep().to_string())
-    }
-}
-
 fn ex_row(e: &Exercise, note: &str) -> ExRow {
     let detail = [e.muscle_focus.as_str(), e.exercise_type.as_str(), e.equipment.as_str(), e.movement_pattern.as_str()]
         .iter()
@@ -4634,17 +4536,6 @@ fn ex_row(e: &Exercise, note: &str) -> ExRow {
         custom: e.custom,
         art: ss(crate::exercise_media::resolve(e)),
     }
-}
-
-fn target_text(t: &Target, rest: i64, unit: LoadUnit) -> String {
-    let mut s = trf!("{} × {}", t.sets, format_reps(t.reps_min, t.reps_max));
-    if t.load_g > 0 {
-        s.push_str(&format!(" · {}", format_load_unit(t.load_g, unit)));
-    }
-    if rest > 0 {
-        s.push_str(&trf!(" · descanso {}", format_duration_s(rest)));
-    }
-    s
 }
 
 /// Constrói a aplicação: abre o banco, cria a janela, registra callbacks e roda o loop de eventos.
