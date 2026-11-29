@@ -3,7 +3,7 @@
 
 Uso:
   scripts/i18n.py check            lista frases sem tradução (sai com erro se houver)
-  scripts/i18n.py update           extrai frases de ui/ e src/ e atualiza os .po (mantém traduções)
+  scripts/i18n.py update           extrai frases de crates/*/ui/, src/ e crates/*/src/ e atualiza os .po (mantém traduções)
   scripts/i18n.py merge ARQ.json   aplica traduções {"msgid": {"en": "...", "es": "..."}} e atualiza
 
 O texto-fonte é português (pt-BR). Fontes de frases:
@@ -39,10 +39,12 @@ def extract():
         s = unescape(s)
         if s and s not in ids:
             ids.append(s)
-    for f in sorted(glob.glob(os.path.join(ROOT, "ui", "**", "*.slint"), recursive=True)):
+    for f in sorted(glob.glob(os.path.join(ROOT, "crates", "*", "ui", "**", "*.slint"), recursive=True)):
         for m in re.finditer(r'@tr\(\s*' + STR, open(f, encoding="utf-8").read()):
             add(m.group(1))
-    for f in sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.rs"), recursive=True)):
+    rust = glob.glob(os.path.join(ROOT, "src", "**", "*.rs"), recursive=True)
+    rust += glob.glob(os.path.join(ROOT, "crates", "*", "src", "**", "*.rs"), recursive=True)
+    for f in sorted(rust):
         text = open(f, encoding="utf-8").read()
         text = re.split(r'\n#\[cfg\(test\)\]', text)[0]
         for m in re.finditer(r'(?<![\w.])(?:tr\(|trf!\(\s*)' + STR, text):
@@ -109,6 +111,14 @@ def main():
     if cmd == "missing":
         json.dump({k: {"en": "", "es": ""} for k in ids if any(k in missing[l] for l in LANGS)},
                   sys.stdout, ensure_ascii=False, indent=1)
+    # Frases traduzidas que a extração não acha mais: ou saíram do código, ou a extração perdeu uma pasta
+    # (um "update" apagaria essas traduções). O check falha para isso ser revisto.
+    orphans = [k for k in cats["en"] if k and k not in ids]
+    if cmd == "check" and orphans:
+        print(f"{len(orphans)} frases do catálogo não foram encontradas no código (rode 'update' se saíram de propósito):")
+        for k in orphans[:20]:
+            print(f"  {k!r}")
+        sys.exit(1)
     if cmd == "check" and any(missing.values()):
         for l in LANGS:
             for k in missing[l][:20]:
