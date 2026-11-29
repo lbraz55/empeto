@@ -92,7 +92,7 @@ resources/i18n/     traduções en/es (texto-fonte em português)
 assets/             marca e ilustrações (SVG)
 migrations/         SQL versionado
 scripts/            build-apk.sh, i18n.py, update-metadata.py, licenses.py, gen_exercise_art.py
-tests/              integração, i18n e benchmark
+tests/              integração, i18n, benchmark e compatibilidade com a 0.9.1 (fixtures/0.9.1: não editar)
 docs/               arquitetura, decisões, manual, formatos, rastreabilidade, desempenho, licenças
 ```
 
