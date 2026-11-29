@@ -239,6 +239,15 @@ impl Platform for AndroidPlatform {
         .unwrap_or(false)
     }
 
+    fn open_app_or_url(&self, package: &str, url: &str) -> bool {
+        self.with_env(|env, act| {
+            let p = env.new_string(package)?;
+            let u = env.new_string(url)?;
+            env.call_method(act, "openAppOrUrl", "(Ljava/lang/String;Ljava/lang/String;)Z", &[JValue::Object(&p), JValue::Object(&u)])?.z()
+        })
+        .unwrap_or(false)
+    }
+
     fn compose_email(&self, to: &str, subject: &str, body: &str) -> bool {
         self.with_env(|env, act| {
             let a = env.new_string(to)?;

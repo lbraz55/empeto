@@ -34,6 +34,10 @@ Sim. Tudo funciona offline: fichas, sessões, cronômetro, histórico, ilustraç
 
 Em Configurações › Sobre › Atualizações, toque em "Verificar agora" (ou deixe a verificação automática semanal ligada). Se houver versão nova, toque em "Baixar e instalar" e confirme na tela do Android. Seus dados são mantidos.
 
+### O Android diz "app não instalado" ao atualizar. O que fazer?
+
+Até a versão 0.9.1 cada versão era assinada com uma chave diferente, e o Android não instala uma versão por cima da outra nesse caso. A partir da 0.9.2 a chave é sempre a mesma. Para passar uma única vez: na versão instalada, toque em Configurações › Backups › "Salvar backup em arquivo…" e guarde o arquivo fora do app, desinstale o EMPETO, instale a versão nova e use "Restaurar de um arquivo…". Depois disso as atualizações instalam por cima sem perder dados.
+
 ### Como utilizar ilustrações e vídeos?
 
 Cada exercício tem uma ilustração própria, disponível sem internet. Em Exercícios › (exercício) › Editar você pode escolher outra ilustração e colar um link de vídeo (https) — ele abre no navegador ou no app de vídeo do aparelho.

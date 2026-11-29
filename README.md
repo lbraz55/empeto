@@ -89,5 +89,6 @@ substitui orientação profissional.
 
 ## Licença
 
-O `Cargo.toml` declara GPL-3.0-only; a confirmação final da licença pelo autor está pendente. Licenças do Slint e
-das dependências: **[docs/LICENCAS.md](docs/LICENCAS.md)**.
+Código sob **GPL-3.0-only** ([LICENSE](LICENSE)). O nome e o logotipo EMPETO não fazem parte dessa licença.
+Licenças do Slint, das dependências e das bases avaliadas: **[docs/LICENCAS.md](docs/LICENCAS.md)**.
+Vulnerabilidades: **[SECURITY.md](SECURITY.md)**.

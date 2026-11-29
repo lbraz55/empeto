@@ -5,7 +5,7 @@ pub const SUPPORT_EMAIL: &str = "iempetofaq@gmail.com";
 pub const SUPPORT_SUBJECT: &str = "Suporte EMPETO";
 
 /// (pergunta, resposta) — exibidas com `tr()`.
-pub const FAQ: [(&str, &str); 10] = [
+pub const FAQ: [(&str, &str); 11] = [
     (
         "Como criar minha primeira ficha?",
         "Em Treinos, toque em \"Nova ficha\" (ou em \"Modelos\" para começar de um modelo pronto). Dê um nome, escolha se os dias seguem os dias da semana ou uma sequência A/B/C, adicione os dias e, em cada dia, os exercícios com séries, repetições, carga e descanso.",
@@ -37,6 +37,10 @@ pub const FAQ: [(&str, &str); 10] = [
     (
         "Como atualizar o EMPETO?",
         "Em Configurações › Sobre › Atualizações, toque em \"Verificar agora\" (ou deixe a verificação automática semanal ligada). Se houver versão nova, toque em \"Baixar e instalar\" e confirme na tela do Android. Seus dados são mantidos.",
+    ),
+    (
+        "O Android diz \"app não instalado\" ao atualizar. O que fazer?",
+        "Até a versão 0.9.1 cada versão era assinada com uma chave diferente, e o Android não instala uma versão por cima da outra nesse caso. A partir da 0.9.2 a chave é sempre a mesma. Para passar uma única vez: na versão instalada, toque em Configurações › Backups › \"Salvar backup em arquivo…\" e guarde o arquivo fora do app, desinstale o EMPETO, instale a versão nova e use \"Restaurar de um arquivo…\". Depois disso as atualizações instalam por cima sem perder dados.",
     ),
     (
         "Como utilizar ilustrações e vídeos?",
