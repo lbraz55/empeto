@@ -1442,6 +1442,7 @@ name = "empeto-ffi"
 version = "0.9.3"
 dependencies = [
  "empeto-core",
+ "serde_json",
  "tempfile",
  "uniffi",
 ]

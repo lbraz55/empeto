@@ -5,8 +5,9 @@
 //! - Banco atrás de `Mutex<Db>`: o Kotlin chama tudo em `Dispatchers.IO`; as chamadas são serializadas.
 //! - Operações longas recebem `Progress`, que informa o andamento e permite cancelar antes da etapa sem volta.
 //!
-//! Esta é a fatia da M0/M1: abrir o banco, informações de diagnóstico, backup/restauração e tema. As telas de
-//! fichas, sessão e histórico entram nas próximas etapas, sempre chamando os mesmos módulos do núcleo.
+//! M0: abrir o banco, diagnóstico, backup/restauração e tema. M1 (`read.rs`): leitura de fichas, biblioteca,
+//! histórico, detalhe da sessão, evolução, relatório mensal, diário e busca. Escrita (editar fichas, registrar
+//! séries) entra na M3, sempre chamando os mesmos módulos do núcleo.
 
 use empeto_core::domain::AppError;
 use empeto_core::i18n::{self, tr, Lang};
@@ -17,6 +18,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
 uniffi::setup_scaffolding!();
+
+mod read;
+pub use read::*;
 
 /// Versão do núcleo (a mesma do workspace e do APK).
 pub const CORE_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -218,7 +222,7 @@ impl EmpetoCore {
 }
 
 impl EmpetoCore {
-    fn lock(&self) -> MutexGuard<'_, Db> {
+    pub(crate) fn lock(&self) -> MutexGuard<'_, Db> {
         // Um pânico com a trava tomada não corrompe o SQLite (transações); seguimos com o mesmo banco.
         self.db.lock().unwrap_or_else(|p| p.into_inner())
     }
