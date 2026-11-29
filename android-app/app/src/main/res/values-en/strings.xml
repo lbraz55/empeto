@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="beta_intro">Test version of the new interface. It uses its own space and does not touch the installed EMPETO app. To see your data here, restore a backup file.</string>
+    <string name="beta_intro">Test version of the new interface. It uses its own space and does not touch the installed EMPETO app. To see your data here, restore a backup file. At this stage the screens only show data (no editing).</string>
     <string name="core_version">Core %1$s · database schema %2$d</string>
     <string name="counts">%1$d plans · %2$d exercises · %3$d sessions · %4$d sets</string>
     <string name="integrity_failed">The database failed the integrity check.</string>
@@ -10,4 +10,10 @@
     <string name="restore">Restore</string>
     <string name="cancel">Cancel</string>
     <string name="file_unreadable">Could not read the file.</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_plans">Workouts</string>
+    <string name="tab_history">History</string>
+    <string name="no_plans">No plans yet. Restore a backup in Home to see yours.</string>
+    <string name="no_sessions">No session has been completed yet. Start a workout and finish it to see it here.</string>
+    <string name="show_more">Load more</string>
 </resources>

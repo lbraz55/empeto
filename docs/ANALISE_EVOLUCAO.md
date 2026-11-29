@@ -20,9 +20,13 @@ Data: 29/11/2026 · Branch analisado: `claude/happy-feynman-1x67nn` (commit `617
 > | Fachada UniFFI (erros tipados, `Mutex<Db>`, `Progress`) — fatia inicial | **Em desenvolvimento** (backup, diagnóstico e tema prontos; fichas/sessão/histórico na M1) | 0.9.3 |
 > | Beta Kotlin restaurando backup | **Implementado** (antecipado da M1 para a M0) | 0.9.3 |
 > | Tema JSON versionado + contraste + migração 0008 | **Implementado no núcleo** (telas na M2/M6) | 0.9.3 |
+> | M1: fachada de leitura (fichas, biblioteca, histórico, sessão, evolução, relatório, diário, busca) | **Implementado** | 0.9.3 (beta alpha01) |
+> | M1: fixture real da 0.9.1 + testes em Rust, na fachada e no Kotlin | **Implementado** | 0.9.3 |
+> | M1: textos de linha e detalhe da sessão no núcleo (`format`), usados pela Slint e pelo Kotlin | **Implementado** | 0.9.3 |
 > | Sem WorkManager / Glance / DI; vidro só no fundo do app; Everkinetic; licenças conflitantes | **Decidido** (docs/DECISOES.md) | — |
 >
-> Ainda pendentes: validar no celular, reinstalação única 0.9.1 → 0.9.2, M1 em diante.
+> Ainda pendentes: validar no celular, reinstalação única 0.9.1 → 0.9.2, M2 em diante. A comparação de sessões
+> (`refresh_compare`, ainda no controlador Slint) vai para o núcleo junto com a tela da M4.
 
 Legenda de situação usada em todo o documento:
 **Implementado** · **Parcial** · **Em desenvolvimento** · **Planejado** · **Em avaliação** · **Rejeitado** · **Novo**.

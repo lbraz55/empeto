@@ -1,0 +1,199 @@
+{
+  "app_version": "0.9.1",
+  "counts": {
+    "exercises": 56,
+    "plans": 2,
+    "sessions": 3,
+    "sets": 39
+  },
+  "evolution": [
+    {
+      "key": "id:7",
+      "name": "Crucifixo na máquina (peck deck)",
+      "points": [
+        {
+          "best_reps": 15,
+          "est_1rm_g": 52500,
+          "max_load_g": 35000,
+          "session_id": 1,
+          "sets": 3,
+          "volume_g": 1575000
+        },
+        {
+          "best_reps": 14,
+          "est_1rm_g": 55000,
+          "max_load_g": 37500,
+          "session_id": 2,
+          "sets": 3,
+          "volume_g": 1575000
+        },
+        {
+          "best_reps": 15,
+          "est_1rm_g": 60000,
+          "max_load_g": 40000,
+          "session_id": 3,
+          "sets": 3,
+          "volume_g": 1800000
+        }
+      ],
+      "sessions": 3
+    },
+    {
+      "key": "id:4",
+      "name": "Supino inclinado com halteres",
+      "points": [
+        {
+          "best_reps": 12,
+          "est_1rm_g": 22400,
+          "max_load_g": 16000,
+          "session_id": 1,
+          "sets": 3,
+          "volume_g": 576000
+        },
+        {
+          "best_reps": 11,
+          "est_1rm_g": 25283,
+          "max_load_g": 18500,
+          "session_id": 2,
+          "sets": 3,
+          "volume_g": 610500
+        },
+        {
+          "best_reps": 12,
+          "est_1rm_g": 29400,
+          "max_load_g": 21000,
+          "session_id": 3,
+          "sets": 3,
+          "volume_g": 756000
+        }
+      ],
+      "sessions": 3
+    },
+    {
+      "key": "id:29",
+      "name": "Tríceps pulley",
+      "points": [
+        {
+          "best_reps": 12,
+          "est_1rm_g": 35000,
+          "max_load_g": 25000,
+          "session_id": 1,
+          "sets": 3,
+          "volume_g": 900000
+        },
+        {
+          "best_reps": 11,
+          "est_1rm_g": 37583,
+          "max_load_g": 27500,
+          "session_id": 2,
+          "sets": 3,
+          "volume_g": 907500
+        },
+        {
+          "best_reps": 12,
+          "est_1rm_g": 42000,
+          "max_load_g": 30000,
+          "session_id": 3,
+          "sets": 3,
+          "volume_g": 1080000
+        }
+      ],
+      "sessions": 3
+    },
+    {
+      "key": "id:1",
+      "name": "Supino reto com barra",
+      "points": [
+        {
+          "best_reps": 12,
+          "est_1rm_g": 56000,
+          "max_load_g": 40000,
+          "session_id": 1,
+          "sets": 4,
+          "volume_g": 1920000
+        },
+        {
+          "best_reps": 11,
+          "est_1rm_g": 58083,
+          "max_load_g": 42500,
+          "session_id": 2,
+          "sets": 4,
+          "volume_g": 1870000
+        },
+        {
+          "best_reps": 12,
+          "est_1rm_g": 63000,
+          "max_load_g": 45000,
+          "session_id": 3,
+          "sets": 4,
+          "volume_g": 2160000
+        }
+      ],
+      "sessions": 3
+    }
+  ],
+  "history": [
+    {
+      "day": "Treino A — Peito e tríceps",
+      "duration_ms": 29,
+      "exercises": 4,
+      "id": 3,
+      "plan": "Hipertrofia ABC",
+      "sets": 13,
+      "started_at": 1795927501738,
+      "volume_g": 5796000
+    },
+    {
+      "day": "Treino A — Peito e tríceps",
+      "duration_ms": 36,
+      "exercises": 4,
+      "id": 2,
+      "plan": "Hipertrofia ABC",
+      "sets": 13,
+      "started_at": 1795927501700,
+      "volume_g": 4963000
+    },
+    {
+      "day": "Treino A — Peito e tríceps",
+      "duration_ms": 34,
+      "exercises": 4,
+      "id": 1,
+      "plan": "Hipertrofia ABC",
+      "sets": 13,
+      "started_at": 1795927501662,
+      "volume_g": 4971000
+    }
+  ],
+  "month_report": {
+    "days_trained": 1,
+    "distinct_exercises": 4,
+    "month": 11,
+    "muscles": [
+      [
+        "Peito",
+        30
+      ],
+      [
+        "Tríceps",
+        9
+      ]
+    ],
+    "sessions": 3,
+    "sets": 39,
+    "volume_g": 15730000,
+    "year": 2026
+  },
+  "plans": [
+    {
+      "days": 2,
+      "exercises": 2,
+      "name": "Full body (sequência)"
+    },
+    {
+      "days": 3,
+      "exercises": 10,
+      "name": "Hipertrofia ABC"
+    }
+  ],
+  "schema_version": 7
+}

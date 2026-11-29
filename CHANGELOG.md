@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.3 — em desenvolvimento (schema do banco: 8) — Etapa M0 da migração para Kotlin
+## 0.9.3 — em desenvolvimento (schema do banco: 8) — Etapas M0 e M1 da migração para Kotlin
 - **Núcleo separado da interface**: o repositório vira um workspace Cargo. `empeto-core` (raiz) guarda regras,
   banco, backups e testes sem depender de Slint; a interface Slint fica em `crates/empeto-slint` (pacote `workout`,
   mesmo APK, mesmo banco, mesmas traduções); `format.rs` passa para o núcleo.
@@ -11,6 +11,16 @@
   Gerado pelo CI como artefato (não entra na Release).
 - **Tema do usuário no núcleo** (`src/theme.rs`): JSON versionado, contraste mínimo de 4,5:1 do destaque, exportar/
   importar `.empetotheme`; temas salvos na nova tabela `user_theme` (**migração 0008**). Ainda sem tela.
+- **M1 — leitura pela fachada**: fichas (lista e detalhe com alvos), biblioteca paginada, histórico paginado,
+  detalhe da sessão, exercícios do histórico, evolução por período, relatório mensal, diário e busca. Cada item
+  traz os valores crus e os textos prontos.
+- **Mesmos textos nas duas interfaces**: as linhas de ficha, alvo, sessão, exercício do histórico e o detalhe da
+  sessão passaram de `src/app` (Slint) para `empeto_core::format`; a Slint e a fachada chamam as mesmas funções.
+- **Fixture real da 0.9.1** (`tests/fixtures/0.9.1`: banco, backup sem e com senha, números de referência), gerada
+  com o código da tag v0.9.1. Testes no núcleo (abrir/migrar/restaurar com os mesmos números), na fachada (mesmos
+  textos) e no Kotlin (JVM chamando o núcleo Rust de verdade).
+- **Beta 1.0.0-alpha01**: abas Home, Treinos e Histórico; detalhe da ficha e da sessão (só leitura); histórico de
+  100 em 100.
 - Corrigido: senha errada de backup em inglês/espanhol mostrava erro genérico em vez de pedir a senha de novo.
 - `scripts/i18n.py check` falha se frases traduzidas deixarem de ser encontradas no código (evita perder traduções).
 

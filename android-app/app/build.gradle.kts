@@ -21,8 +21,8 @@ android {
         applicationId = "com.academialuis.workout.beta"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0-alpha00"
+        versionCode = 2
+        versionName = "1.0.0-alpha01"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -82,6 +82,13 @@ val cargoNdk by tasks.registering(Exec::class) {
 
 tasks.named("preBuild") { dependsOn(uniffiBindings, cargoNdk) }
 
+// Testes JVM chamam o núcleo de verdade: a biblioteca do host (target/debug) gerada por uniffiBindings.
+tasks.withType<Test>().configureEach {
+    dependsOn(uniffiBindings)
+    systemProperty("jna.library.path", File(repoRoot, "target/debug").absolutePath)
+    systemProperty("empeto.fixtures", File(repoRoot, "tests/fixtures").absolutePath)
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
@@ -95,5 +102,7 @@ dependencies {
     implementation("net.java.dev.jna:jna:5.17.0@aar")
 
     testImplementation("junit:junit:4.13.2")
+    // JNA para desktop (o AAR só traz as bibliotecas nativas do Android).
+    testImplementation("net.java.dev.jna:jna:5.17.0")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }

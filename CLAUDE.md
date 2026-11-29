@@ -32,6 +32,7 @@ cargo test --release --test bench -- --ignored --nocapture  # benchmark 100/1.00
 
 ## Regras do projeto
 - **Dados**: nunca alterar o schema sem nova migração em `migrations/` (não editar as antigas) + teste.
+  `tests/fixtures/0.9.1` são dados reais da 0.9.1: nunca editar; textos de tela ficam em `empeto_core::format`.
   Histórico de sessões concluídas é **imutável** (gatilhos SQLite). Nada de apagar/recriar banco para contornar erro.
 - **Compatibilidade**: manter `applicationId com.academialuis.workout`, o banco `files/workout.db`, o formato de
   backup e a chave de assinatura — atualizações precisam instalar por cima sem perder dados.
@@ -57,4 +58,4 @@ cargo test --release --test bench -- --ignored --nocapture  # benchmark 100/1.00
 ## Pendências conhecidas
 - Validar no celular: atualizador, widget, gestos, backup automático, vibração, e-mail, compartilhar, vídeo, WellHub.
 - Reinstalação única 0.9.1 → 0.9.2 (chave temporária → chave fixa): backup em arquivo, desinstalar, instalar, restaurar.
-- Migração Kotlin: decisões aprovadas em 29/11/2026 (docs/DECISOES.md). M0 feita na 0.9.3; próxima: M1 (fachada de leitura completa + fixture 0.9.1).
+- Migração Kotlin: decisões aprovadas em 29/11/2026 (docs/DECISOES.md). M0 e M1 feitas na 0.9.3 (fachada de leitura + fixture real da 0.9.1 em tests/fixtures/0.9.1); próxima: M2 (tema, navegação, splash, strings).
