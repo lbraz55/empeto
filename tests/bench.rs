@@ -5,9 +5,9 @@
 //! comparação, registro de série e backup. Os resultados ficam em docs/DESEMPENHO.md.
 
 use std::time::Instant;
-use workout::domain::*;
-use workout::import_export::backup::create_backup;
-use workout::persistence::Db;
+use empeto_core::domain::*;
+use empeto_core::import_export::backup::create_backup;
+use empeto_core::persistence::Db;
 
 fn populate(db: &mut Db, n: usize) {
     let p = db.create_plan("Bench", "", ScheduleType::Sequence).unwrap();
@@ -68,12 +68,12 @@ fn bench_history_sizes() {
         let ex = ms("histórico: exercícios realizados", || db.history_exercises().unwrap());
         let key = ex[0].key.clone();
         ms("evolução de um exercício (tudo)", || db.exercise_evolution(&key, None).unwrap());
-        let today = workout::calendar::today();
+        let today = empeto_core::calendar::today();
         use chrono::Datelike;
         ms("relatório mensal", || db.month_report(today.year(), today.month()).unwrap());
         ms("recordes dos últimos 30 dias", || db.recent_records(now_ms() - 30 * 86_400_000, None).unwrap());
         ms("estatísticas de 2 sessões (comparação)", || (db.session_stats(list[0].id).unwrap(), db.session_stats(list[1].id).unwrap()));
-        ms("busca global", || workout::application::search::search(&db, "supino").unwrap());
+        ms("busca global", || empeto_core::application::search::search(&db, "supino").unwrap());
         let plan = db.list_plans_full().unwrap()[0].clone();
         ms("abrir fichas", || db.list_plans_full().unwrap());
         let day = plan.days[0].day.id;

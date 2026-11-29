@@ -60,7 +60,7 @@ TARGET_ARGS=()
 for abi in $ABIS; do TARGET_ARGS+=(-t "$abi"); done
 CARGO_PROFILE_ARGS=()
 [ "$PROFILE" = "release" ] && CARGO_PROFILE_ARGS+=(--release)
-cargo ndk "${TARGET_ARGS[@]}" -P "$MIN_SDK" -o "$OUT/apk/lib" build --lib "${CARGO_PROFILE_ARGS[@]}"
+cargo ndk "${TARGET_ARGS[@]}" -P "$MIN_SDK" -o "$OUT/apk/lib" build -p workout --lib "${CARGO_PROFILE_ARGS[@]}"
 find "$OUT/apk/lib" -type f ! -name 'libworkout.so' -delete
 
 # 1b) Verificação: nenhuma referência a C++ (libc++) pode ficar sem resolver.

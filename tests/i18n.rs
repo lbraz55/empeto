@@ -2,7 +2,7 @@
 //! A cobertura de frases (todo texto da interface tem tradução) é verificada por
 //! `scripts/i18n.py check`, executado no CI.
 
-use workout::i18n::{format_template, has_translation, parse_po, Lang};
+use empeto_core::i18n::{format_template, has_translation, parse_po, Lang};
 
 fn placeholders(s: &str) -> Vec<String> {
     let mut v = Vec::new();

@@ -268,11 +268,6 @@ impl FmtArg for bool {
         pad(self.to_string(), spec)
     }
 }
-impl FmtArg for slint::SharedString {
-    fn fmt_spec(&self, spec: &str) -> String {
-        pad(self.to_string(), spec)
-    }
-}
 impl<T: FmtArg + ?Sized> FmtArg for &T {
     fn fmt_spec(&self, spec: &str) -> String {
         (**self).fmt_spec(spec)
