@@ -4077,7 +4077,7 @@ impl Controller {
             {
                 let work = self.platform.tmp_dir();
                 let r = validate_backup(&path, &work, password);
-                let wrong_password = matches!(&r, Err(AppError::Validation(m)) if m.contains("incorreta"));
+                let wrong_password = matches!(&r, Err(AppError::Validation(m)) if m == tr("Senha do backup incorreta."));
                 if wrong_password {
                     // Mantém o arquivo para nova tentativa.
                     self.restore_path = Some(path);
