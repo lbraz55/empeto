@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">EMPETO β</string>
-    <string name="beta_intro">Versão de teste da nova interface. Ela usa um espaço próprio e não mexe no app EMPETO instalado. Para ver seus dados aqui, restaure um backup em arquivo.</string>
+    <string name="beta_intro">Versão de teste da nova interface. Ela usa um espaço próprio e não mexe no app EMPETO instalado. Para ver seus dados aqui, restaure um backup em arquivo. Nesta etapa as telas só mostram dados (sem editar).</string>
     <string name="core_version">Núcleo %1$s · banco schema %2$d</string>
     <string name="counts">%1$d fichas · %2$d exercícios · %3$d sessões · %4$d séries</string>
     <string name="integrity_failed">O banco de dados não passou na verificação de integridade.</string>
@@ -11,4 +11,10 @@
     <string name="restore">Restaurar</string>
     <string name="cancel">Cancelar</string>
     <string name="file_unreadable">Não foi possível ler o arquivo.</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_plans">Treinos</string>
+    <string name="tab_history">Histórico</string>
+    <string name="no_plans">Nenhuma ficha ainda. Restaure um backup em Home para ver as suas.</string>
+    <string name="no_sessions">Nenhuma sessão foi concluída ainda. Inicie um treino e finalize-o para vê-lo aqui.</string>
+    <string name="show_more">Carregar mais</string>
 </resources>
