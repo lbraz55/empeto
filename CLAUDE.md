@@ -1,19 +1,19 @@
 # EMPETO — contexto para o Claude Code
 
 Organizador pessoal de treinos para Android, **offline-first**, código aberto. Slogan: "TREINE. EVOLUA. REPITA."
-Versão atual: **0.9.1** (banco: schema 7). Estado completo, funcionalidades e roadmap:
-**docs/RELATORIO_ESTADO_0.9.1.md** (leia antes de planejar). Próxima grande etapa: **docs/PLANO_MIGRACAO_KOTLIN.md**.
+Versão atual: **0.9.2** (banco: schema 7). Estado e roadmap: **docs/RELATORIO_ESTADO_0.9.1.md** e, mais recente,
+**docs/ANALISE_EVOLUCAO.md** (diagnóstico, plano de migração refinado, personalização, licenças, backlog). Leia antes de planejar.
 
 ## Stack atual
 - Rust (núcleo + controlador) · Slint 1.19 (interface) · SQLite (`rusqlite`, bundled) · Java/JNI (ponte Android em `android/java`).
 - APK montado **sem Gradle** por `scripts/build-apk.sh` (cargo-ndk → aapt2 → javac → d8 → zipalign → apksigner).
 - **NDK r30 é obrigatório** (o Skia pré-compilado do Slint exige; NDK 29 gera APK que fecha ao abrir).
-- CI: `.github/workflows/android.yml` (testes, APK arm64-v8a + x86_64, Release `v<versão do Cargo.toml>` com
-  `empeto-update.json`). Assinatura pelos Secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+- CI: `.github/workflows/android.yml` (testes, APK arm64-v8a + x86_64, Release **só em tag** `v<versão do Cargo.toml>` com
+  `empeto-update.json`; falha sem a chave fixa). Assinatura pelos Secrets (cadastrados desde a 0.9.2) `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
 ## Comandos
 ```bash
-cargo test                                                  # 97 testes (unitários, integração, traduções)
+cargo test                                                  # 96 testes + 1 benchmark ignorado (sem fontconfig-dev: ver memória/DESENVOLVIMENTO)
 python3 scripts/i18n.py check                               # falha se alguma frase estiver sem tradução
 WORKOUT_LANG=pt_BR cargo run --bin workout-desktop          # versão desktop (dados em ./workout-data ou WORKOUT_DATA_DIR)
 cargo run --example seed_demo -- workout-data/workout.db    # dados de exemplo
@@ -39,18 +39,19 @@ cargo test --release --test bench -- --ignored --nocapture  # benchmark 100/1.00
 - **Offline**: nenhuma função essencial pode depender de internet.
 - **Regras de negócio no Rust**, nunca na interface. Sem dependências novas sem justificativa (tamanho, licença, offline).
 - **Licenças**: Mochy-Music e outros apps são só inspiração; não copiar código/arte sem verificar licença e documentar origem.
-- **Git**: commits pequenos (`feat:`, `fix:`, `docs:`, `test:`), atualizar CHANGELOG/documentação junto; não fazer
-  push/tag/release sem autorização do responsável.
+- **Git**: commits pequenos (`feat:`, `fix:`, `docs:`, `test:`), atualizar CHANGELOG/documentação junto. Branch padrão
+  `main`; trabalho em branch + PR. **Sempre** fazer push das alterações (o GitHub é a cópia de segurança). Tag/Release
+  só com autorização do responsável. Nunca commitar keystore/senhas.
 
 ## Decisões já tomadas pelo responsável
 - Atualizador completo com internet (verificação manual + semanal desligável; download só com toque; SHA-256 + assinatura).
 - E-mail de suporte confirmado: **iempetofaq@gmail.com** (assunto "Suporte EMPETO").
 - Uma versão (Release) por fase de trabalho.
+- Licença GPL-3.0-only (LICENSE); marca EMPETO fora da licença.
 - Desejo: app altamente personalizável ("com a cara do usuário") e migração da interface para **Kotlin + Jetpack Compose**,
   mantendo o núcleo Rust via UniFFI (plano em docs/PLANO_MIGRACAO_KOTLIN.md).
 
 ## Pendências conhecidas
 - Validar no celular: atualizador, widget, gestos, backup automático, vibração, e-mail, compartilhar, vídeo, WellHub.
-- Secrets de assinatura no GitHub (confirmar com o responsável se já foram cadastrados).
-- Licença final do projeto (Cargo.toml declara GPL-3.0-only; ainda sem arquivo LICENSE).
-- Decisões da migração Kotlin (seção 7.9 do relatório).
+- Reinstalação única 0.9.1 → 0.9.2 (chave temporária → chave fixa): backup em arquivo, desinstalar, instalar, restaurar.
+- Migração Kotlin: decisões aprovadas em 29/11/2026 (docs/DECISOES.md); próxima etapa M0 (workspace em 3 crates).

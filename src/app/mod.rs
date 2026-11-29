@@ -3170,7 +3170,7 @@ impl Controller {
             "tools" => self.open_tools(0),
             "wellhub" => {
                 // Integração honesta (evolução 6.1): só abre o destino oficial; nenhum check-in é feito aqui.
-                if !self.platform.open_url(WELLHUB_URL) {
+                if !self.platform.open_app_or_url(WELLHUB_PACKAGE, WELLHUB_URL) {
                     self.toast(tr("Não foi possível abrir o WellHub. Acesse pelo app ou site oficial."));
                 }
             }
@@ -4563,8 +4563,10 @@ fn ring_path(remaining: f32) -> String {
     format!("M 50 8 A 42 42 0 {} 1 {:.2} {:.2}", if f > 0.5 { 1 } else { 0 }, x, y)
 }
 
-/// Destino oficial do WellHub (evolução 6.1). O Android abre o app instalado se ele tratar esse endereço;
-/// senão, o navegador. O EMPETO não acessa conta, não guarda credenciais e não faz check-in.
+/// WellHub (evolução 6.1): abre o app oficial pelo pacote (`com.gympass`, conferido na Play Store e no
+/// assetlinks.json de gympass.com em 29/11/2026); sem o app, abre o site. `wellhub.com` não é App Link
+/// verificado, por isso o endereço sozinho abria o navegador. Não acessa conta nem faz check-in.
+const WELLHUB_PACKAGE: &str = "com.gympass";
 const WELLHUB_URL: &str = "https://wellhub.com";
 
 /// Estado do atualizador (7.1/7.2).

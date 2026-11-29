@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.2 — 2026-11-29 (schema do banco: 7) — Chave fixa e publicação segura
+- **Chave de assinatura fixa**: a partir desta versão todas as versões são assinadas com a mesma chave, então as
+  próximas atualizações (inclusive pelo atualizador do app) instalam por cima sem perder dados.
+  **Atenção, só desta vez:** a 0.9.1 foi assinada com uma chave temporária. Para passar para a 0.9.2, salve um backup
+  em arquivo (Configurações › Backups › "Salvar backup em arquivo…"), desinstale o EMPETO, instale a 0.9.2 e use
+  "Restaurar de um arquivo…". Nova pergunta no FAQ explica o passo a passo.
+- **WellHub**: o atalho abre o app WellHub instalado (pacote `com.gympass`) e, sem ele, o site oficial. Antes o
+  endereço abria o navegador. O manifesto declara só esse pacote em `<queries>` (não é permissão nova).
+- **Publicação**: Releases só saem de uma tag `v<versão>` criada pelo responsável e falham sem a chave fixa; pushes
+  em branches não substituem mais o APK de uma versão já publicada. Branch `main` passa a ser o padrão.
+- Licença **GPL-3.0-only** com arquivo `LICENSE`; política de segurança em `SECURITY.md`.
+- Documentação: análise de evolução (`docs/ANALISE_EVOLUCAO.md`), decisões de 29/11, bases de terceiros avaliadas.
+
 ## 0.9.1 — 2026-11-23 (schema do banco: 7)
 - **Removida a tela "O EMPETO não abriu corretamente da última vez"**: ela aparecia por engano em aberturas
   normais (o tratador de falhas nativas criava um `crash.txt` vazio a cada abertura e a tela tratava a simples

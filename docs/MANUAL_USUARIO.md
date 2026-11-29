@@ -80,8 +80,8 @@ Sons e alertas · Cronômetro · Treinamento · Calendário · Interface · Dado
 
 ## WellHub
 
-- Em Configurações › Atalhos da Home, escolha "WellHub (check-in)". O atalho abre o WellHub (app ou site oficial);
-  o check-in é feito lá. O EMPETO não acessa sua conta.
+- Em Configurações › Atalhos da Home, escolha "WellHub (check-in)". O atalho abre o app WellHub, se estiver
+  instalado, ou o site oficial; o check-in é feito lá. O EMPETO não acessa sua conta.
 
 ## Análise: relatório, diário e comparação
 

@@ -515,6 +515,15 @@ fn android_manifest_is_minimal() {
         ]
     );
     assert!(m.contains("android:usesCleartextTraffic=\"false\""), "só HTTPS");
+    // <queries> revisado: só o app WellHub (atalho opcional). Qualquer pacote novo exige revisão aqui.
+    let queried: Vec<&str> = m
+        .lines()
+        .filter(|l| l.trim_start().starts_with("<package "))
+        .filter_map(|l| l.split("android:name=\"").nth(1))
+        .filter_map(|s| s.split('"').next())
+        .collect();
+    assert_eq!(queried, vec!["com.gympass"]);
+    assert!(!m.contains("QUERY_ALL_PACKAGES"));
     for forbidden in ["CALENDAR", "STORAGE", "SCHEDULE_EXACT_ALARM", "LOCATION", "CAMERA", "CONTACTS", "ACCOUNTS"] {
         assert!(!perms.iter().any(|p| p.contains(forbidden)), "{forbidden}");
     }

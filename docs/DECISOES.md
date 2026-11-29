@@ -55,7 +55,7 @@ implementação seguiu exatamente essas recomendações; todas podem ser revista
 - **Assinatura**: a atualização só é aceita se o APK baixado tiver a mesma assinatura do app instalado. Enquanto
   os Secrets de assinatura não estiverem cadastrados no GitHub, cada build tem chave diferente e o app recusa a
   atualização com uma mensagem clara (o usuário pode instalar manualmente, desinstalando antes).
-- **WellHub**: não há API pública de check-in conhecida e não foi possível confirmar daqui o nome do pacote do app;
+- **WellHub** *(substituída em 29/11/2026, ver abaixo)*: não há API pública de check-in conhecida e não foi possível confirmar daqui o nome do pacote do app;
   por isso o atalho abre o endereço oficial (`https://wellhub.com`) e o Android decide se abre o app ou o navegador.
   A confirmação do comportamento em aparelho real fica pendente (documento, decisão 17.8).
 - **Idioma automático** ("Seguir o sistema"): português para aparelhos em português, espanhol para qualquer
@@ -78,3 +78,33 @@ O APK inclui **arm64-v8a** (praticamente todos os celulares Android atuais) e **
 `armeabi-v7a` (32 bits) não é incluído por padrão: o backend Android do Slint usa Skia, que não tem
 binários pré-compilados para essa arquitetura; é possível compilar com `ABIS="armeabi-v7a"` e
 `ANDROID_NDK` definido (compilação longa do Skia).
+
+## Decisões de 29/11/2026 (aprovadas pelo responsável a partir de docs/ANALISE_EVOLUCAO.md)
+
+- **Chave de assinatura fixa** (0.9.2): keystore RSA 4096, alias `empeto`, nos Secrets do GitHub; cópia fora do
+  repositório com o responsável. Como a 0.9.1 foi assinada com chave temporária, a passagem para a 0.9.2 exige uma
+  **reinstalação única** (backup em arquivo → desinstalar → instalar → restaurar), explicada no FAQ.
+- **Releases só por tag** `v<versão>` criada pelo responsável e igual ao `Cargo.toml`; o CI recusa publicar sem a
+  chave fixa. Pushes em branches não publicam mais nada (antes, cada push republicava a mesma tag).
+- **Branch `main`** passa a ser o padrão; o trabalho entra por PR.
+- **WellHub**: abre o app oficial pelo pacote `com.gympass` (conferido na Play Store e no `assetlinks.json` de
+  gympass.com) e, sem o app, o site `https://wellhub.com`. O manifesto declara `<queries>` só para esse pacote
+  (visibilidade de pacotes do Android 11+, não é permissão). `wellhub.com` não publica `assetlinks.json`, por isso o
+  link sozinho abria o navegador. Sem check-in automático e sem credenciais.
+- **Licença**: GPL-3.0-only, com arquivo `LICENSE`; a marca EMPETO (nome e logotipo) fica fora da licença do código.
+- **Migração para Kotlin + Compose** (detalhes em docs/ANALISE_EVOLUCAO.md, seção 4):
+  - núcleo Rust mantido e exposto por **UniFFI** (o Kotlin gerado usa JNA);
+  - workspace com três crates: `empeto-core` (regras + persistência, sem Slint), `empeto-ffi` (fachada) e
+    `empeto-slint` (app atual, até a 1.0.0);
+  - fachada com erros tipados (`CoreError`), banco atrás de `Mutex<Db>` e interface de progresso/cancelamento para
+    operações longas;
+  - formatação de números/datas (`format.rs`) vai para o núcleo, para os números serem idênticos nas duas versões;
+  - o app beta (`com.academialuis.workout.beta`) restaura backup já na M1 (ele não enxerga o banco do app principal);
+  - na paridade: **sem WorkManager** (verificação semanal continua ao abrir o app), **sem Glance** (widget atual
+    portado) e **sem injeção de dependência**.
+- **Personalização**: tema em JSON versionado, validado no núcleo (inclui contraste mínimo de 4,5:1 para texto);
+  temas salvos numa tabela nova (`user_theme`, migração 0008). O "vidro" desfoca só o fundo do próprio app
+  (Android 12+), com cartão translúcido como alternativa.
+- **Bases de terceiros**: desenhos do Everkinetic (CC BY-SA 4.0) podem ampliar as ilustrações, importados da fonte
+  original com atribuição. Mídia do openGym (proprietária) e imagens do LibreFit (direito incerto) não são usadas;
+  iTrack, Workout Guide e Open Exercise Art têm licenças conflitantes e ficam de fora até esclarecer.

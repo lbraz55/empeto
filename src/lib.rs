@@ -1,4 +1,4 @@
-//! WORKOUT — organizador pessoal de treinos, offline-first.
+//! EMPETO — organizador pessoal de treinos, offline-first.
 //!
 //! Arquitetura (seção 3.2 da documentação):
 //! - `domain`        entidades, regras e cálculos (inclui o cronômetro)

@@ -103,6 +103,11 @@ pub trait Platform {
         log::info!("abrir link: {url}");
         true
     }
+    /// Abre o app instalado `package`; se não houver, abre `url` (https). Sem permissão: o pacote precisa
+    /// estar em `<queries>` no manifesto (visibilidade de pacotes do Android 11+).
+    fn open_app_or_url(&self, _package: &str, url: &str) -> bool {
+        self.open_url(url)
+    }
     /// Abre o app de e-mail com destinatário, assunto e corpo preenchidos (ACTION_SENDTO mailto:).
     /// Nada é enviado automaticamente. Devolve false se não houver app de e-mail.
     fn compose_email(&self, to: &str, subject: &str, body: &str) -> bool {

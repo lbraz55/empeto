@@ -49,4 +49,12 @@
 
 Para que cada versão instale **por cima** da anterior, o GitHub Actions precisa assinar sempre com a mesma chave.
 Cadastre em *Settings › Secrets and variables › Actions*: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
-`KEY_PASSWORD`. Sem eles o workflow avisa e usa uma chave temporária. A keystore nunca deve ir para o repositório.
+`KEY_PASSWORD`. A keystore nunca deve ir para o repositório.
+
+- Desde a **0.9.2** os Secrets estão cadastrados (chave RSA 4096, alias `empeto`, certificado SHA-256
+  `8C:81:7D:A7:0C:87:E4:36:CD:49:A3:ED:68:C3:32:5B:88:82:22:2D:A6:06:FB:3E:E9:FF:E2:71:E1:9A:22:C1`).
+  A cópia local fica fora do repositório, em `~/.android-keys/` do responsável; guarde **mais uma cópia offline**
+  (pendrive ou gerenciador de senhas). Perder a chave obriga todos a reinstalar.
+- Sem os Secrets, builds de PR usam chave temporária (só para teste) e **a criação de Release falha**.
+- Uma Release só é publicada quando o responsável cria a tag `v<versão>` igual à do `Cargo.toml`
+  (`git tag v0.9.2 && git push origin v0.9.2`). Pushes em branches não publicam nada.

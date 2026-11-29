@@ -422,6 +422,20 @@ public class MainActivity extends NativeActivity {
         }
     }
 
+    /** Abre o app `pkg` se estiver instalado (declarado em <queries>); senão, o endereço https. */
+    public boolean openAppOrUrl(String pkg, String url) {
+        try {
+            Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i != null) {
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            }
+        } catch (Exception ignored) {
+        }
+        return openUrl(url);
+    }
+
     /** Abre o app de e-mail com os campos preenchidos (suporte, evolução 10.2). Não envia nada sozinho. */
     public boolean composeEmail(String to, String subject, String body) {
         try {
