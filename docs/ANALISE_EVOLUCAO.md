@@ -23,9 +23,11 @@ Data: 29/11/2026 · Branch analisado: `claude/happy-feynman-1x67nn` (commit `617
 > | M1: fachada de leitura (fichas, biblioteca, histórico, sessão, evolução, relatório, diário, busca) | **Implementado** | 0.9.3 (beta alpha01) |
 > | M1: fixture real da 0.9.1 + testes em Rust, na fachada e no Kotlin | **Implementado** | 0.9.3 |
 > | M1: textos de linha e detalhe da sessão no núcleo (`format`), usados pela Slint e pelo Kotlin | **Implementado** | 0.9.3 |
+> | M2: tema Compose (base/AMOLED/destaque/papel de parede/contraste/cantos/cartões), navegação, splash, idioma em tempo real, Configurações | **Implementado** | 0.9.3 (beta alpha02) |
+> | M2: capturas de referência (Roborazzi) | **Implementado**; aguardando aprovação do responsável | docs/images/beta-m2 |
 > | Sem WorkManager / Glance / DI; vidro só no fundo do app; Everkinetic; licenças conflitantes | **Decidido** (docs/DECISOES.md) | — |
 >
-> Ainda pendentes: validar no celular, reinstalação única 0.9.1 → 0.9.2, M2 em diante. A comparação de sessões
+> Ainda pendentes: validar no celular, reinstalação única 0.9.1 → 0.9.2, M3 em diante. A comparação de sessões
 > (`refresh_compare`, ainda no controlador Slint) vai para o núcleo junto com a tela da M4.
 
 Legenda de situação usada em todo o documento:

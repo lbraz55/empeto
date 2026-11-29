@@ -108,3 +108,19 @@ binários pré-compilados para essa arquitetura; é possível compilar com `ABIS
 - **Bases de terceiros**: desenhos do Everkinetic (CC BY-SA 4.0) podem ampliar as ilustrações, importados da fonte
   original com atribuição. Mídia do openGym (proprietária) e imagens do LibreFit (direito incerto) não são usadas;
   iTrack, Workout Guide e Open Exercise Art têm licenças conflitantes e ficam de fora até esclarecer.
+
+## Decisões da etapa M2 (29/11/2026)
+
+- **Destaque ajustado, não recusado**: com a base "seguir o sistema" nenhuma cor tem 4,5:1 com o fundo claro e com
+  o escuro ao mesmo tempo. A cor escolhida vira semente; o núcleo calcula a cor exibida em cada modo (mistura em
+  direção ao preto/branco em passos de 5%) até 4,5:1, ou 7:1 com contraste alto. Substitui a regra de recusar.
+- **Um só "claro/escuro"**: o tema novo herda `ui.theme` da 0.9.x e o mantém atualizado (AMOLED = escuro na Slint).
+- **Idioma**: a preferência continua no banco (`ui.language`, entra no backup); o beta aplica com
+  `AppCompatDelegate.setApplicationLocales` (dependência `androidx.appcompat`, Apache-2.0), que no Android 13+ também
+  aparece em "Idioma do app". As mensagens do núcleo seguem a mesma preferência.
+- **Abertura**: `core-splashscreen`; o logo fica só enquanto o núcleo abre o banco (sem os ~2 s fixos da 0.9.x).
+- **Navegação**: `navigation-compose`; barra inferior Treinos · Home · Histórico (o Calendário entra na M4) e
+  engrenagem no topo para Configurações, como na 0.9.x.
+- **Vidro** na M2 é um cartão translúcido; o desfoque real (Android 12+) fica para a M6.
+- **Capturas de referência** com Roborazzi + Robolectric (testes JVM, sem emulador), gravadas em cada build e
+  publicadas pelo CI; a comparação automática entra quando o visual for aprovado.
