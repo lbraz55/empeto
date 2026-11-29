@@ -1,6 +1,6 @@
 //! Controlador da interface: liga a UI Slint (Bridge) aos casos de uso em Rust.
 
-mod format;
+use crate::format;
 
 use crate::i18n::{tr, Lang};
 use crate::application::prefs::{AnimMode, Prefs, RestEndAction, ThemeMode, TONE_NAMES};
@@ -2363,7 +2363,7 @@ impl Controller {
             let (a, b) = cal::day_bounds_ms(self.cal_selected);
             (a, b, true)
         };
-        let title = if e.kind == "done" { trf!("Treino realizado: {}", e.title) } else { trf!("Treino: {}", e.title) };
+        let title = if e.kind == "done" { trf!("Treino realizado: {}", e.title.as_str()) } else { trf!("Treino: {}", e.title.as_str()) };
         if !self.platform.add_calendar_event(&title, &e.subtitle, begin, end, all_day) {
             self.toast(tr("Nenhum app de agenda encontrado no aparelho."));
         }
@@ -5396,7 +5396,7 @@ fn register_callbacks(ui: &AppWindow, ctrl: &Rc<RefCell<Controller>>) {
                 b.get_session_exercises().row_data(i)
             }) {
                 if c.page() == P_SESSION {
-                    c.timer.context = trf!("{} — descanso", cur.name);
+                    c.timer.context = trf!("{} — descanso", cur.name.as_str());
                     if cur.rest > 0 && c.timer.status != TimerStatus::Paused {
                         c.timer.set_duration(cur.rest as i64 * 1000);
                     }

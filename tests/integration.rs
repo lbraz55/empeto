@@ -2,13 +2,13 @@
 //! CT-06/CT-07 (cronômetro) estão em `src/domain/timer.rs`; CT-11 (offline) é garantido pela
 //! ausência da permissão INTERNET no manifesto e verificado em `android_manifest_is_minimal`.
 
-use workout::calendar::{planned_on, today};
-use workout::domain::*;
-use workout::import_export::backup::{create_backup, validate_backup};
-use workout::import_export::xlsx_export::{export_template, export_xlsx, ExportKind};
-use workout::import_export::xlsx_import::*;
-use workout::persistence::Db;
-use workout::training::ExerciseFilter;
+use empeto_core::calendar::{planned_on, today};
+use empeto_core::domain::*;
+use empeto_core::import_export::backup::{create_backup, validate_backup};
+use empeto_core::import_export::xlsx_export::{export_template, export_xlsx, ExportKind};
+use empeto_core::import_export::xlsx_import::*;
+use empeto_core::persistence::Db;
+use empeto_core::training::ExerciseFilter;
 
 fn ex(db: &Db, name: &str) -> Id {
     db.find_exercise_by_name(name).unwrap().unwrap().id
@@ -471,7 +471,7 @@ fn rf17_export_and_round_trip_import() {
     let p = build_preview(&db, &wb.sheets[0], &detect_mapping(&wb.sheets[0]), ImportDefaults::default());
     assert!(p.can_import());
     assert_eq!(p.exercise_count(), 4);
-    let ics = workout::import_export::ics::build_ics(&db, 2).unwrap();
+    let ics = empeto_core::import_export::ics::build_ics(&db, 2).unwrap();
     assert!(ics.contains("BEGIN:VEVENT") && ics.ends_with("END:VCALENDAR\r\n"));
 }
 
@@ -531,7 +531,7 @@ fn android_manifest_is_minimal() {
 
 #[test]
 fn backup_with_password() {
-    use workout::import_export::backup::read_manifest;
+    use empeto_core::import_export::backup::read_manifest;
     let dir = tempfile::tempdir().unwrap();
     let work = dir.path().join("tmp");
     let db = Db::open(&dir.path().join("w.db")).unwrap();
@@ -603,7 +603,7 @@ fn exercise_media_is_persisted_and_seeded() {
     let db = Db::open_in_memory().unwrap();
     let seed = db.find_exercise_by_name("Supino reto com barra").unwrap().unwrap();
     assert_eq!(seed.illustration, "bench-press");
-    assert_eq!(workout::exercise_media::resolve(&seed), "bench-press");
+    assert_eq!(empeto_core::exercise_media::resolve(&seed), "bench-press");
     let id = db
         .create_exercise(&ExerciseInput {
             name: "Remada cavalinho".into(),
@@ -615,7 +615,7 @@ fn exercise_media_is_persisted_and_seeded() {
     let e = db.get_exercise(id).unwrap();
     assert_eq!(e.video_url, "https://example.com/remada");
     assert_eq!(e.illustration, "");
-    assert_eq!(workout::exercise_media::resolve(&e), "row"); // automática pelo padrão
+    assert_eq!(empeto_core::exercise_media::resolve(&e), "row"); // automática pelo padrão
     let mut input = ExerciseInput { name: e.name.clone(), illustration: "deadlift".into(), ..Default::default() };
     db.update_exercise(id, &input).unwrap();
     assert_eq!(db.get_exercise(id).unwrap().illustration, "deadlift");

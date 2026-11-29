@@ -1,8 +1,8 @@
 //! Cria dados de demonstração para testar a interface no desktop:
 //!   cargo run --example seed_demo -- workout-data/workout.db
 
-use workout::domain::*;
-use workout::persistence::Db;
+use empeto_core::domain::*;
+use empeto_core::persistence::Db;
 
 fn main() {
     let path = std::env::args().nth(1).unwrap_or_else(|| "workout-data/workout.db".into());
