@@ -58,4 +58,4 @@ cargo test --release --test bench -- --ignored --nocapture  # benchmark 100/1.00
 ## Pendências conhecidas
 - Validar no celular: atualizador, widget, gestos, backup automático, vibração, e-mail, compartilhar, vídeo, WellHub.
 - Reinstalação única 0.9.1 → 0.9.2 (chave temporária → chave fixa): backup em arquivo, desinstalar, instalar, restaurar.
-- Migração Kotlin: decisões aprovadas em 29/11/2026 (docs/DECISOES.md). M0, M1 e M2 feitas na 0.9.3 (fachada de leitura, fixture real da 0.9.1, tema/navegação/idioma no beta); próxima: M3 (treino: Home, fichas, sessão, cronômetro).
+- Migração Kotlin: decisões aprovadas em 29/11/2026 (docs/DECISOES.md). M0, M1 e M2 feitas na 0.9.3 (fachada de leitura, fixture real da 0.9.1, tema/navegação/idioma no beta); próxima: M3 (treino: Home, fichas, sessão, cronômetro) — instruções em docs/PROXIMA_ETAPA_M3.md.
