@@ -78,3 +78,35 @@ feita uma cópia `workout.pre-migration-vN.db`.
 | Grupo | Etiqueta do grupo (`G1`, `G2`…) quando o exercício fez parte de supersérie/trissérie/circuito; vazio caso contrário |
 
 As colunas novas ficam no fim da aba; as anteriores mantêm a mesma posição.
+
+## Tema (`.empetotheme`, desde a 0.9.3 no núcleo)
+
+JSON UTF-8, até 64 KB, validado por `src/theme.rs` (campos ausentes assumem o padrão EMPETO; desconhecidos são
+ignorados; versão maior que a suportada é recusada):
+
+```json
+{
+  "format": "empeto-theme", "version": 1, "name": "Meu tema",
+  "base": "system | light | dark | amoled",
+  "accent": { "source": "mono | palette | custom | wallpaper", "color": "#RRGGBB" },
+  "contrast": "normal | high | system",
+  "corner_dp": 12,
+  "font": "system | atkinson | inter",
+  "card": "filled | outlined | elevated | glass",
+  "background": { "kind": "plain | gradient | photo", "colors": ["#RRGGBB", "#RRGGBB"] },
+  "timer": "ring | number | bar",
+  "home": { "order": ["today", "..."], "hidden": ["records"] },
+  "icon": "default | light | dark"
+}
+```
+
+- A cor de destaque precisa de contraste ≥ 4,5:1 com o fundo da base (com "system", com o claro **e** o escuro).
+- Ao importar, uma foto de fundo vira fundo liso (a foto nunca viaja no arquivo).
+- Tema ativo: preferência `theme.current`; temas salvos: tabela `user_theme` (migração 0008).
+
+## Compatibilidade de backups entre versões
+
+| Backup criado na | Restaura na 0.9.2 (schema 7) | Restaura na 0.9.3+ (schema 8) |
+|---|---|---|
+| 0.9.2 ou anterior | Sim | Sim (migra para o schema 8) |
+| 0.9.3 ou posterior | **Não** (schema mais novo; o app avisa para atualizar) | Sim |

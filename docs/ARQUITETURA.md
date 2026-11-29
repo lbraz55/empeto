@@ -1,5 +1,24 @@
 # Arquitetura
 
+## Workspace (desde a 0.9.3, etapa M0 da migração)
+
+```mermaid
+flowchart LR
+    slint["crates/empeto-slint<br/>(pacote workout: Slint + JNI, 0.9.x)"] --> core
+    ffi["crates/empeto-ffi<br/>(fachada UniFFI)"] --> core
+    kotlin["android-app/<br/>(Kotlin + Compose, beta)"] -->|"classes geradas + JNA"| ffi
+    core["empeto-core (raiz)<br/>regras · banco · backups · tema · format"] --> db[("files/workout.db")]
+```
+
+- `empeto-core` não depende de interface: compila e testa sem Slint, JNI ou UniFFI.
+- `empeto-ffi` só traduz tipos e erros (`CoreError`), guarda o banco em `Mutex<Db>` e recebe `Progress` em
+  operações longas (backup/restauração), que permite cancelar antes da etapa sem volta.
+- O app Slint (0.9.x) e o beta Kotlin (`com.academialuis.workout.beta`) usam o mesmo núcleo e o mesmo formato de
+  banco e backup; o beta não enxerga o banco do app principal (sandbox do Android) e recebe os dados por backup.
+- Plano completo: [ANALISE_EVOLUCAO.md](ANALISE_EVOLUCAO.md), seção 4. O diagrama abaixo descreve a versão Slint.
+
+## Versão Slint (0.9.x)
+
 ```mermaid
 flowchart TB
     subgraph UI["Interface — Slint (ui/)"]
