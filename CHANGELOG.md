@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.3 — em desenvolvimento (schema do banco: 8) — Etapas M0 e M1 da migração para Kotlin
+## 0.9.3 — em desenvolvimento (schema do banco: 8) — Etapas M0, M1 e M2 da migração para Kotlin
 - **Núcleo separado da interface**: o repositório vira um workspace Cargo. `empeto-core` (raiz) guarda regras,
   banco, backups e testes sem depender de Slint; a interface Slint fica em `crates/empeto-slint` (pacote `workout`,
   mesmo APK, mesmo banco, mesmas traduções); `format.rs` passa para o núcleo.
@@ -21,6 +21,17 @@
   textos) e no Kotlin (JVM chamando o núcleo Rust de verdade).
 - **Beta 1.0.0-alpha01**: abas Home, Treinos e Histórico; detalhe da ficha e da sessão (só leitura); histórico de
   100 em 100.
+- **M2 — base da interface Kotlin (beta 1.0.0-alpha02)**: tema EMPETO em Compose (claro, escuro, seguir o sistema,
+  **AMOLED**; destaque monocromático, 8 paletas ou cores do papel de parede no Android 12+; contraste normal/alto/
+  sistema; cantos 0–28 dp; cartões preenchido/contorno/elevado/vidro — o vidro com desfoque real fica para a M6),
+  navegação com barra inferior e engrenagem como na 0.9.x, tela de abertura do sistema (o logo fica só enquanto o
+  banco abre), Configurações com idioma (o app muda na hora; no Android 13+ também em "Idioma do app"), tamanho do
+  texto e animações. Tudo aplicado em tempo real e salvo nas mesmas preferências da 0.9.x.
+- **Destaque sempre legível**: em vez de recusar uma cor com pouco contraste, o núcleo calcula a cor exibida no claro
+  e no escuro (4,5:1; 7:1 com contraste alto). Com "seguir o sistema" nenhuma cor serviria aos dois fundos.
+- **Tema herda a escolha da 0.9.x**: sem tema salvo, a base vem de `ui.theme` (claro/escuro/sistema), e mudar o tema
+  atualiza `ui.theme` (AMOLED vira escuro na versão Slint).
+- Capturas de referência (Roborazzi) em `docs/images/beta-m2`; teste garante as mesmas frases em pt/en/es.
 - Corrigido: senha errada de backup em inglês/espanhol mostrava erro genérico em vez de pedir a senha de novo.
 - `scripts/i18n.py check` falha se frases traduzidas deixarem de ser encontradas no código (evita perder traduções).
 

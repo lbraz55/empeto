@@ -100,7 +100,9 @@ ignorados; versão maior que a suportada é recusada):
 }
 ```
 
-- A cor de destaque precisa de contraste ≥ 4,5:1 com o fundo da base (com "system", com o claro **e** o escuro).
+- `accent.color` é a cor escolhida (semente). A cor exibida é calculada pelo núcleo para o claro e o escuro
+  (`theme::accent_on`), escurecendo ou clareando até 4,5:1 com o fundo (7:1 com contraste alto).
+- Sem `theme.current`, a base vem da preferência `ui.theme` da versão Slint; gravar o tema atualiza `ui.theme`.
 - Ao importar, uma foto de fundo vira fundo liso (a foto nunca viaja no arquivo).
 - Tema ativo: preferência `theme.current`; temas salvos: tabela `user_theme` (migração 0008).
 

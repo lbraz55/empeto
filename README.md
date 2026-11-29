@@ -76,6 +76,21 @@ Os treinos nunca saem do aparelho.
 Rust · [Slint](https://slint.dev) · SQLite · Java/JNI (ponte Android) · GitHub Actions. Sem Gradle: o APK é montado
 por `scripts/build-apk.sh`.
 
+## Nova interface (em teste)
+
+O EMPETO está migrando a interface para **Kotlin + Jetpack Compose**, mantendo o mesmo núcleo em Rust, os mesmos
+dados e o mesmo formato de backup. Durante a migração existe um app de teste separado, **EMPETO β**
+(`com.academialuis.workout.beta`), que instala ao lado do app principal sem tocar nos seus dados:
+
+- restaura um backup em arquivo do app principal para você ver seus dados nele;
+- mostra fichas e histórico (só leitura, por enquanto);
+- já tem o visual personalizável: claro, escuro, **AMOLED**, cor de destaque (monocromático, paletas ou cores do
+  papel de parede no Android 12+), contraste alto, cantos e estilo dos cartões, além de idioma, tamanho do texto e
+  animações — tudo aplicado na hora.
+
+O APK do beta sai como artefato do GitHub Actions (não aparece nas Releases). Prévia do visual em
+[docs/images/beta-m2](docs/images/beta-m2); plano completo em [docs/ANALISE_EVOLUCAO.md](docs/ANALISE_EVOLUCAO.md).
+
 ## Para desenvolvedores
 
 - [Guia de desenvolvimento e reutilização](docs/DESENVOLVIMENTO.md) — ambiente, executar, gerar APK, testes, como contribuir

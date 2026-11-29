@@ -13,13 +13,15 @@ use empeto_core::domain::AppError;
 use empeto_core::i18n::{self, tr, Lang};
 use empeto_core::import_export::backup::{create_backup, validate_backup, BackupManifest};
 use empeto_core::persistence::{schema_version, Db, DbCounts};
-use empeto_core::theme;
+use empeto_core::application::prefs::Prefs;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
 uniffi::setup_scaffolding!();
 
+mod appearance;
 mod read;
+pub use appearance::*;
 pub use read::*;
 
 /// Versão do núcleo (a mesma do workspace e do APK).
@@ -132,6 +134,8 @@ pub struct EmpetoCore {
     db: Mutex<Db>,
     /// Pasta de trabalho para extrair/montar backups (o `cacheDir` do Android).
     work_dir: PathBuf,
+    /// Idioma do aparelho ("pt-BR"…), usado quando a preferência é "seguir o sistema".
+    system_locale: Mutex<String>,
 }
 
 fn cancelled() -> CoreError {
@@ -146,12 +150,15 @@ impl EmpetoCore {
     pub fn open(data_dir: String, work_dir: String, lang: String) -> Result<std::sync::Arc<Self>, CoreError> {
         i18n::set_lang(Lang::from_system(&lang));
         let db = Db::open(&Path::new(&data_dir).join("workout.db"))?;
-        Ok(std::sync::Arc::new(EmpetoCore { db: Mutex::new(db), work_dir: PathBuf::from(work_dir) }))
+        let core = EmpetoCore { db: Mutex::new(db), work_dir: PathBuf::from(work_dir), system_locale: Mutex::new(lang) };
+        core.apply_language();
+        Ok(std::sync::Arc::new(core))
     }
 
-    /// Troca o idioma das mensagens do núcleo (erros, avisos).
+    /// O idioma do aparelho mudou. Vale para as mensagens do núcleo quando a preferência é "seguir o sistema".
     pub fn set_language(&self, lang: String) {
-        i18n::set_lang(Lang::from_system(&lang));
+        *self.system_locale.lock().unwrap_or_else(|p| p.into_inner()) = lang;
+        self.apply_language();
     }
 
     pub fn info(&self) -> Result<CoreInfo, CoreError> {
@@ -198,30 +205,21 @@ impl EmpetoCore {
         progress.on_progress(1, 1);
         Ok(m.into())
     }
-
-    /// Tema ativo, como JSON (`ThemeSpec`, docs/FORMATO_ARQUIVOS.md).
-    pub fn current_theme_json(&self) -> Result<String, CoreError> {
-        Ok(theme::export_json(&theme::current(&self.lock())?))
-    }
-
-    /// Valida e grava o tema ativo; devolve o JSON normalizado que deve ser aplicado.
-    pub fn set_theme_json(&self, json: String) -> Result<String, CoreError> {
-        let spec = theme::parse_json(&json)?;
-        Ok(theme::export_json(&theme::set_current(&self.lock(), spec)?))
-    }
-
-    /// Valida um `.empetotheme` importado (sem foto de fundo) e devolve o JSON normalizado, sem aplicar.
-    pub fn import_theme_json(&self, json: String) -> Result<String, CoreError> {
-        Ok(theme::export_json(&theme::import_json(&json)?))
-    }
-
-    /// "Restaurar padrão" do tema.
-    pub fn reset_theme(&self) -> Result<String, CoreError> {
-        Ok(theme::export_json(&theme::reset_current(&self.lock())?))
-    }
 }
 
 impl EmpetoCore {
+    /// Idioma efetivo: a preferência `ui.language` ou, com "system", o idioma do aparelho.
+    pub(crate) fn apply_language(&self) {
+        let pref = Prefs::load(&self.lock()).map(|p| p.language).unwrap_or_default();
+        let lang = match pref.as_str() {
+            "pt-BR" => Lang::Pt,
+            "en" => Lang::En,
+            "es" => Lang::Es,
+            _ => Lang::from_system(&self.system_locale.lock().unwrap_or_else(|p| p.into_inner())),
+        };
+        i18n::set_lang(lang);
+    }
+
     pub(crate) fn lock(&self) -> MutexGuard<'_, Db> {
         // Um pânico com a trava tomada não corrompe o SQLite (transações); seguimos com o mesmo banco.
         self.db.lock().unwrap_or_else(|p| p.into_inner())
@@ -308,15 +306,39 @@ mod tests {
     }
 
     #[test]
-    fn theme_is_validated_by_the_core() {
+    fn theme_and_ui_prefs_round_trip_through_the_core() {
+        let _lang = LANG.lock().unwrap_or_else(|p| p.into_inner());
         let dir = tempfile::tempdir().unwrap();
         let core = open(dir.path());
-        let bad = r##"{"format":"empeto-theme","version":1,"name":"X","base":"light","accent":{"source":"custom","color":"#FFE066"}}"##;
-        assert!(matches!(core.set_theme_json(bad.into()), Err(CoreError::Validation { .. })));
-        let ok = bad.replace("#FFE066", "#1e5aa8");
-        let applied = core.set_theme_json(ok).unwrap();
-        assert!(applied.contains("#1E5AA8"));
-        assert_eq!(core.current_theme_json().unwrap(), applied);
-        assert!(core.reset_theme().unwrap().contains("\"mono\""));
+        let mut t = core.theme().unwrap();
+        assert_eq!((t.base, t.accent_source, t.accent_light.as_str()), (ThemeBase::System, AccentKind::Mono, "#000000"));
+        t.base = ThemeBase::Light;
+        t.accent_source = AccentKind::Custom;
+        t.accent_seed = Some("#ffe066".into());
+        t.corner_dp = 99;
+        let applied = core.set_theme(t).unwrap();
+        assert_eq!(applied.accent_seed.as_deref(), Some("#FFE066"));
+        assert_ne!(applied.accent_light, "#FFE066", "amarelo claro é escurecido para ficar legível no fundo branco");
+        assert_eq!(applied.corner_dp, 28);
+        assert_eq!(core.theme().unwrap(), applied);
+        let file = core.export_theme_file().unwrap();
+        assert_eq!(core.import_theme_file(file).unwrap(), applied);
+        assert_eq!(core.reset_theme().unwrap().accent_source, AccentKind::Mono);
+        assert_eq!(core.palettes().len(), 8);
+
+        let mut p = core.ui_prefs().unwrap();
+        assert_eq!((p.language.as_str(), p.text_size), ("system", 1));
+        p.language = "en".into();
+        p.text_size = 3;
+        let p = core.set_ui_prefs(p).unwrap();
+        assert!((p.text_multiplier - 1.4).abs() < 1e-6);
+        assert_eq!(core.palettes()[0].name, "Blue", "nomes seguem o idioma escolhido");
+        let mut bad = p.clone();
+        bad.language = "fr".into();
+        assert!(matches!(core.set_ui_prefs(bad), Err(CoreError::Validation { .. })));
+        let mut back = core.ui_prefs().unwrap();
+        back.language = "system".into();
+        core.set_ui_prefs(back).unwrap();
+        assert_eq!(core.palettes()[0].name, "Azul");
     }
 }

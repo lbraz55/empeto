@@ -13,14 +13,21 @@ import uniffi.empeto_ffi.CoreException
 import uniffi.empeto_ffi.CoreInfo
 import uniffi.empeto_ffi.EmpetoCoreInterface
 import uniffi.empeto_ffi.HistoryPage
+import uniffi.empeto_ffi.PaletteColor
 import uniffi.empeto_ffi.PlanDetail
 import uniffi.empeto_ffi.PlanRow
 import uniffi.empeto_ffi.Progress
 import uniffi.empeto_ffi.SessionDetail
+import uniffi.empeto_ffi.ThemeView
+import uniffi.empeto_ffi.UiPrefs
 
-/** Estado da tela do beta (M1): banco, fichas, histórico, detalhes e restauração de backup. */
+/** Estado do beta: banco, aparência, fichas, histórico, detalhes e restauração de backup. */
 data class BetaState(
     val info: CoreInfo? = null,
+    /** Tema e preferências de interface vindos do núcleo (null até abrir o banco: usa o padrão). */
+    val theme: ThemeView? = null,
+    val ui: UiPrefs? = null,
+    val palettes: List<PaletteColor> = emptyList(),
     val plans: List<PlanRow> = emptyList(),
     val history: HistoryPage? = null,
     /** Ficha ou sessão aberta (no máximo uma; o botão Voltar fecha). */
@@ -67,8 +74,15 @@ class BetaViewModel(
     private suspend fun refresh() {
         try {
             val c = core()
-            val (info, plans, history) = withContext(io) { Triple(c.info(), c.plans(), c.history(historyLimit.toUInt())) }
-            _state.update { it.copy(info = info, plans = plans, history = history, busy = false) }
+            val loaded = withContext(io) {
+                Loaded(c.info(), c.theme(), c.uiPrefs(), c.palettes(), c.plans(), c.history(historyLimit.toUInt()))
+            }
+            _state.update {
+                it.copy(
+                    info = loaded.info, theme = loaded.theme, ui = loaded.ui, palettes = loaded.palettes,
+                    plans = loaded.plans, history = loaded.history, busy = false,
+                )
+            }
         } catch (e: CoreException) {
             _state.update { it.copy(busy = false, message = e.userMessage()) }
         }
@@ -115,6 +129,49 @@ class BetaViewModel(
     }
 
     fun dismissPassword() = _state.update { it.copy(passwordFor = null) }
+
+    /** Ajusta o tema em tempo real; o núcleo valida e devolve o que deve ser aplicado. */
+    fun updateTheme(change: (ThemeView) -> ThemeView) = run {
+        val current = _state.value.theme ?: return@run
+        val applied = withContext(io) { core().setTheme(change(current)) }
+        _state.update { it.copy(theme = applied) }
+    }
+
+    fun resetTheme() = run {
+        val applied = withContext(io) { core().resetTheme() }
+        _state.update { it.copy(theme = applied) }
+    }
+
+    /** Idioma, texto e animações. Textos montados pelo núcleo (listas) são recarregados no novo idioma. */
+    fun updateUi(change: (UiPrefs) -> UiPrefs) = run {
+        val current = _state.value.ui ?: return@run
+        val c = core()
+        val applied = withContext(io) { c.setUiPrefs(change(current)) }
+        _state.update { it.copy(ui = applied) }
+        if (applied.language != current.language) refresh()
+    }
+
+    private var systemTag: String? = null
+
+    /** Idioma do aparelho (vale para "seguir o sistema"). Chamado a cada criação da Activity; só age se mudou. */
+    fun systemLocaleChanged(tag: String) {
+        if (systemTag == null) { systemTag = tag; return } // o núcleo já abriu com ele
+        if (tag == systemTag) return
+        systemTag = tag
+        run {
+            withContext(io) { core().setLanguage(tag) }
+            refresh()
+        }
+    }
+
+    private data class Loaded(
+        val info: CoreInfo,
+        val theme: ThemeView,
+        val ui: UiPrefs,
+        val palettes: List<PaletteColor>,
+        val plans: List<PlanRow>,
+        val history: HistoryPage,
+    )
 
     private object NoCancel : Progress {
         override fun onProgress(done: UInt, total: UInt) = Unit

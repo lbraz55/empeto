@@ -1375,8 +1375,14 @@ msgstr "Current duration: "
 msgid "Outra…"
 msgstr "Other…"
 
+msgid "Idioma indisponível."
+msgstr "Language not available."
+
 msgid "Senha do backup incorreta."
 msgstr "Wrong backup password."
+
+msgid "Este backup é protegido por senha. Informe a senha."
+msgstr "This backup is password protected. Enter the password."
 
 msgid "Operação cancelada. Nenhum dado foi alterado."
 msgstr "Operation cancelled. No data was changed."
@@ -1494,12 +1500,6 @@ msgstr "See what's new and install whenever you want."
 
 msgid "Ver"
 msgstr "View"
-
-msgid "Sequência {}"
-msgstr "Sequence {}"
-
-msgid "{} dia(s) · {} exercício(s) · {}"
-msgstr "{} day(s) · {} exercise(s) · {}"
 
 msgid "Nova ficha {}"
 msgstr "New plan {}"
@@ -1807,12 +1807,6 @@ msgstr "Diagnostics"
 msgid "OK"
 msgstr "OK"
 
-msgid "{} exercício(s) · {} série(s) · volume {}{}"
-msgstr "{} exercise(s) · {} set(s) · volume {}{}"
-
-msgid "{} sessão(ões) · última em {}"
-msgstr "{} session(s) · last on {}"
-
 msgid "Treinos realizados"
 msgstr "Workouts done"
 
@@ -1869,36 +1863,6 @@ msgstr "Date"
 
 msgid "Duração"
 msgstr "Duration"
-
-msgid "Substituiu {} (só nesta sessão)"
-msgstr "Replaced {} (this session only)"
-
-msgid "Substituiu {} (permanente)"
-msgstr "Replaced {} (permanent)"
-
-msgid "não registrada"
-msgstr "not logged"
-
-msgid " · intervalo {}"
-msgstr " · rest {}"
-
-msgid "Série {}{}: {}  (plan. {}{}){}"
-msgstr "Set {}{}: {}  (plan. {}{}){}"
-
-msgid "Não realizado nesta sessão."
-msgstr "Not done in this session."
-
-msgid " · descanso planejado {}"
-msgstr " · planned rest {}"
-
-msgid "{} · em andamento"
-msgstr "{} · in progress"
-
-msgid "{} série(s) · volume {}"
-msgstr "{} set(s) · volume {}"
-
-msgid " · treino: {}"
-msgstr " · workout: {}"
 
 msgid "{} reps"
 msgstr "{} reps"
@@ -2854,6 +2818,48 @@ msgstr "{}h{:02}"
 msgid "{} min"
 msgstr "{} min"
 
+msgid "Sequência {}"
+msgstr "Sequence {}"
+
+msgid "{} dia(s) · {} exercício(s) · {}"
+msgstr "{} day(s) · {} exercise(s) · {}"
+
+msgid "{} exercício(s) · {} série(s) · volume {}{}"
+msgstr "{} exercise(s) · {} set(s) · volume {}{}"
+
+msgid "{} sessão(ões) · última em {}"
+msgstr "{} session(s) · last on {}"
+
+msgid "Substituiu {} (só nesta sessão)"
+msgstr "Replaced {} (this session only)"
+
+msgid "Substituiu {} (permanente)"
+msgstr "Replaced {} (permanent)"
+
+msgid "não registrada"
+msgstr "not logged"
+
+msgid " · intervalo {}"
+msgstr " · rest {}"
+
+msgid "Série {}{}: {}  (plan. {}{}){}"
+msgstr "Set {}{}: {}  (plan. {}{}){}"
+
+msgid "Não realizado nesta sessão."
+msgstr "Not done in this session."
+
+msgid " · descanso planejado {}"
+msgstr " · planned rest {}"
+
+msgid "{} · em andamento"
+msgstr "{} · in progress"
+
+msgid "{} série(s) · volume {}"
+msgstr "{} set(s) · volume {}"
+
+msgid " · treino: {}"
+msgstr " · workout: {}"
+
 msgid "Muito ruim"
 msgstr "Very bad"
 
@@ -2922,9 +2928,6 @@ msgstr "The file is not an EMPETO backup."
 
 msgid "Este backup foi criado por uma versão mais nova do app. Atualize o aplicativo para restaurá-lo."
 msgstr "This backup was created by a newer version of the app. Update the app to restore it."
-
-msgid "Este backup é protegido por senha. Informe a senha."
-msgstr "This backup is password protected. Enter the password."
 
 msgid "Backup sem banco de dados."
 msgstr "Backup without database."
@@ -3073,9 +3076,6 @@ msgstr "This theme was created by a newer version of EMPETO. Update the app."
 msgid "Dê um nome ao tema."
 msgstr "Give the theme a name."
 
-msgid "A cor de destaque tem pouco contraste com o fundo. Escolha uma cor mais clara ou mais escura."
-msgstr "The accent color has too little contrast with the background. Choose a lighter or darker color."
-
 msgid "Cor inválida: use o formato #RRGGBB."
 msgstr "Invalid color: use the #RRGGBB format."
 
@@ -3090,6 +3090,30 @@ msgstr "Theme file is too large."
 
 msgid "Tema não encontrado."
 msgstr "Theme not found."
+
+msgid "Azul"
+msgstr "Blue"
+
+msgid "Verde"
+msgstr "Green"
+
+msgid "Vermelho"
+msgstr "Red"
+
+msgid "Roxo"
+msgstr "Purple"
+
+msgid "Laranja"
+msgstr "Orange"
+
+msgid "Rosa"
+msgstr "Pink"
+
+msgid "Ciano"
+msgstr "Cyan"
+
+msgid "Âmbar"
+msgstr "Amber"
 
 msgid "Supersérie"
 msgstr "Superset"
