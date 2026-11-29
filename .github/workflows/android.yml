@@ -156,3 +156,9 @@ jobs:
           name: empeto-beta-apk
           path: android-app/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+      - uses: actions/upload-artifact@v5
+        with:
+          # Capturas de tela de referência (Roborazzi), para comparar com docs/images/beta-m2.
+          name: empeto-beta-screenshots
+          path: android-app/app/build/outputs/roborazzi/*.png
+          if-no-files-found: error

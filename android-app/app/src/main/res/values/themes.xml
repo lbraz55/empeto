@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="empeto_background">#111111</color>
+    <!-- Abertura (SplashScreen API, igual do Android 8 ao 15): logo EMPETO sobre o fundo escuro, como na 0.9.x. -->
+    <style name="Theme.EMPETO.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/empeto_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.EMPETO</item>
+    </style>
+    <!-- O visual vem do Compose (EmpetoTheme); este tema só cobre a janela antes do primeiro quadro. -->
+    <style name="Theme.EMPETO" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/empeto_background</item>
+    </style>
+</resources>
