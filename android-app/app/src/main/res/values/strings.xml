@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EMPETO β</string>
+    <string name="beta_intro">Versão de teste da nova interface. Ela usa um espaço próprio e não mexe no app EMPETO instalado. Para ver seus dados aqui, restaure um backup em arquivo.</string>
+    <string name="core_version">Núcleo %1$s · banco schema %2$d</string>
+    <string name="counts">%1$d fichas · %2$d exercícios · %3$d sessões · %4$d séries</string>
+    <string name="integrity_failed">O banco de dados não passou na verificação de integridade.</string>
+    <string name="restore_backup">Restaurar de um arquivo…</string>
+    <string name="restored">Backup restaurado.</string>
+    <string name="backup_password">Backup protegido por senha</string>
+    <string name="restore">Restaurar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="file_unreadable">Não foi possível ler o arquivo.</string>
+</resources>

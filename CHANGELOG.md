@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.3 — em desenvolvimento (schema do banco: 8) — Etapa M0 da migração para Kotlin
+- **Núcleo separado da interface**: o repositório vira um workspace Cargo. `empeto-core` (raiz) guarda regras,
+  banco, backups e testes sem depender de Slint; a interface Slint fica em `crates/empeto-slint` (pacote `workout`,
+  mesmo APK, mesmo banco, mesmas traduções); `format.rs` passa para o núcleo.
+- **Fachada UniFFI** (`crates/empeto-ffi`): abre o mesmo `workout.db`, informações de diagnóstico, criar/inspecionar/
+  restaurar backup (com progresso e cancelamento), tema; erros tipados com mensagem traduzida.
+- **App beta Kotlin + Compose** (`android-app/`, `com.academialuis.workout.beta`, "EMPETO β"): instala ao lado do
+  app principal sem tocar nele; mostra o banco e **restaura um backup em arquivo** (pede a senha quando precisa).
+  Gerado pelo CI como artefato (não entra na Release).
+- **Tema do usuário no núcleo** (`src/theme.rs`): JSON versionado, contraste mínimo de 4,5:1 do destaque, exportar/
+  importar `.empetotheme`; temas salvos na nova tabela `user_theme` (**migração 0008**). Ainda sem tela.
+- Corrigido: senha errada de backup em inglês/espanhol mostrava erro genérico em vez de pedir a senha de novo.
+- `scripts/i18n.py check` falha se frases traduzidas deixarem de ser encontradas no código (evita perder traduções).
+
 ## 0.9.2 — 2026-11-29 (schema do banco: 7) — Chave fixa e publicação segura
 - **Chave de assinatura fixa**: a partir desta versão todas as versões são assinadas com a mesma chave, então as
   próximas atualizações (inclusive pelo atualizador do app) instalam por cima sem perder dados.

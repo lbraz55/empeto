@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "crates/empeto-slint"]
+members = [".", "crates/empeto-ffi", "crates/empeto-slint"]
 resolver = "2"
 
 [workspace.package]

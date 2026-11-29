@@ -1375,11 +1375,11 @@ msgstr "Duración actual: "
 msgid "Outra…"
 msgstr "Otra…"
 
-msgid "{}h{:02}"
-msgstr "{}h{:02}"
+msgid "Senha do backup incorreta."
+msgstr "Contraseña de la copia incorrecta."
 
-msgid "{} min"
-msgstr "{} min"
+msgid "Operação cancelada. Nenhum dado foi alterado."
+msgstr "Operación cancelada. No se cambió ningún dato."
 
 msgid "Não é mais possível desfazer."
 msgstr "Ya no es posible deshacer."
@@ -2848,6 +2848,12 @@ msgstr "Bicicleta"
 msgid "Genérica"
 msgstr "Genérica"
 
+msgid "{}h{:02}"
+msgstr "{}h{:02}"
+
+msgid "{} min"
+msgstr "{} min"
+
 msgid "Muito ruim"
 msgstr "Muy malo"
 
@@ -2919,9 +2925,6 @@ msgstr "Esta copia se creó con una versión más nueva de la app. Actualiza la 
 
 msgid "Este backup é protegido por senha. Informe a senha."
 msgstr "Esta copia está protegida con contraseña. Indica la contraseña."
-
-msgid "Senha do backup incorreta."
-msgstr "Contraseña de la copia incorrecta."
 
 msgid "Backup sem banco de dados."
 msgstr "Copia sin base de datos."
@@ -3060,6 +3063,33 @@ msgstr "Importada de la hoja \"{}\""
 
 msgid "O banco de dados é de uma versão mais nova do app (schema {}). Atualize o aplicativo."
 msgstr "La base de datos es de una versión más nueva de la app (esquema {}). Actualiza la app."
+
+msgid "Este arquivo não é um tema do EMPETO."
+msgstr "Este archivo no es un tema de EMPETO."
+
+msgid "Este tema foi criado por uma versão mais nova do EMPETO. Atualize o aplicativo."
+msgstr "Este tema se creó con una versión más nueva de EMPETO. Actualiza la aplicación."
+
+msgid "Dê um nome ao tema."
+msgstr "Ponle un nombre al tema."
+
+msgid "A cor de destaque tem pouco contraste com o fundo. Escolha uma cor mais clara ou mais escura."
+msgstr "El color de acento tiene poco contraste con el fondo. Elige un color más claro o más oscuro."
+
+msgid "Cor inválida: use o formato #RRGGBB."
+msgstr "Color no válido: usa el formato #RRGGBB."
+
+msgid "Escolha uma cor de destaque."
+msgstr "Elige un color de acento."
+
+msgid "O fundo em gradiente precisa de pelo menos duas cores."
+msgstr "El fondo degradado necesita al menos dos colores."
+
+msgid "Arquivo de tema grande demais."
+msgstr "El archivo de tema es demasiado grande."
+
+msgid "Tema não encontrado."
+msgstr "Tema no encontrado."
 
 msgid "Supersérie"
 msgstr "Superserie"

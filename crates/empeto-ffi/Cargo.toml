@@ -1,0 +1,30 @@
+# Fachada do núcleo para a interface Kotlin + Compose, gerada pelo UniFFI (docs/ANALISE_EVOLUCAO.md, 4.4).
+# Só traduz tipos e erros: as regras continuam em empeto-core.
+[package]
+name = "empeto-ffi"
+version.workspace = true
+edition.workspace = true
+description = "EMPETO — fachada UniFFI do núcleo para Kotlin"
+license.workspace = true
+publish = false
+rust-version.workspace = true
+
+[lib]
+name = "empeto_ffi"
+crate-type = ["lib", "cdylib"]
+
+[[bin]]
+# Gera as classes Kotlin: cargo run -p empeto-ffi --features cli --bin uniffi-bindgen -- generate --library <lib> --language kotlin --out-dir <dir>
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["cli"]
+
+[features]
+cli = ["uniffi/cli"]
+
+[dependencies]
+empeto-core = { path = "../.." }
+uniffi = "0.33"
+
+[dev-dependencies]
+tempfile = "3"

@@ -13,6 +13,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../../migrations/0005_exercise_media.sql"),
     include_str!("../../migrations/0006_set_kinds_groups.sql"),
     include_str!("../../migrations/0007_effort_diary_indexes.sql"),
+    include_str!("../../migrations/0008_user_theme.sql"),
 ];
 
 pub const SCHEMA_VERSION: i64 = MIGRATIONS.len() as i64;

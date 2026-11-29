@@ -6,6 +6,24 @@ Data: 29/11/2026 · Branch analisado: `claude/happy-feynman-1x67nn` (commit `617
 > aprovação do responsável antes de começar. O código foi tratado como fonte da verdade: tudo o que os documentos
 > afirmam foi conferido no código, no GitHub ou na rede, e as divergências estão na seção 1.3.
 
+> **Atualização de 29/11/2026 — o que já foi feito a partir desta análise** (aprovado pelo responsável):
+>
+> | Item | Situação | Onde |
+> |---|---|---|
+> | D1 chave fixa | **Implementado**: keystore RSA 4096 + 4 Secrets; reinstalação única explicada no FAQ | 0.9.2 (PR #1) |
+> | D3 Release só por tag | **Implementado**: CI publica só em tag igual ao `Cargo.toml`; falha sem chave | 0.9.2 (PR #1) |
+> | D4 WellHub | **Implementado**: abre `com.gympass` com `<queries>`, site como alternativa | 0.9.2 (PR #1) |
+> | D8, D9, `LICENSE`, `SECURITY.md` | **Implementado** | 0.9.2 (PR #1) |
+> | D13 branch `main` | **Implementado** (padrão do GitHub) | — |
+> | D5, D6, D7, D12 | **Implementado** na M0: rede confirmada; JNA documentado; beta restaura backup; i18n sem Slint | 0.9.3 (PR #2) |
+> | M0 workspace (`empeto-core`, `empeto-ffi`, `crates/empeto-slint`) + `format.rs` no núcleo | **Implementado** | 0.9.3 (PR #2) |
+> | Fachada UniFFI (erros tipados, `Mutex<Db>`, `Progress`) — fatia inicial | **Em desenvolvimento** (backup, diagnóstico e tema prontos; fichas/sessão/histórico na M1) | 0.9.3 |
+> | Beta Kotlin restaurando backup | **Implementado** (antecipado da M1 para a M0) | 0.9.3 |
+> | Tema JSON versionado + contraste + migração 0008 | **Implementado no núcleo** (telas na M2/M6) | 0.9.3 |
+> | Sem WorkManager / Glance / DI; vidro só no fundo do app; Everkinetic; licenças conflitantes | **Decidido** (docs/DECISOES.md) | — |
+>
+> Ainda pendentes: validar no celular, reinstalação única 0.9.1 → 0.9.2, M1 em diante.
+
 Legenda de situação usada em todo o documento:
 **Implementado** · **Parcial** · **Em desenvolvimento** · **Planejado** · **Em avaliação** · **Rejeitado** · **Novo**.
 

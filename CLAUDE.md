@@ -1,7 +1,7 @@
 # EMPETO — contexto para o Claude Code
 
 Organizador pessoal de treinos para Android, **offline-first**, código aberto. Slogan: "TREINE. EVOLUA. REPITA."
-Versão atual: **0.9.2** (banco: schema 7). Estado e roadmap: **docs/RELATORIO_ESTADO_0.9.1.md** e, mais recente,
+Versão atual: **0.9.2** publicada (schema 7); **0.9.3** em desenvolvimento (schema 8, etapa M0). Estado e roadmap: **docs/RELATORIO_ESTADO_0.9.1.md** e, mais recente,
 **docs/ANALISE_EVOLUCAO.md** (diagnóstico, plano de migração refinado, personalização, licenças, backlog). Leia antes de planejar.
 
 ## Stack atual
@@ -13,7 +13,8 @@ Versão atual: **0.9.2** (banco: schema 7). Estado e roadmap: **docs/RELATORIO_E
 
 ## Comandos
 ```bash
-cargo test                                                  # 96 testes + 1 benchmark ignorado (sem fontconfig-dev: ver memória/DESENVOLVIMENTO)
+cargo test --workspace                                      # todos os testes (+1 benchmark ignorado); só o núcleo: -p empeto-core -p empeto-ffi
+./android-app/gradlew -p android-app testDebugUnitTest assembleDebug   # beta Kotlin (APK com núcleo: -Pempeto.rust=true)
 python3 scripts/i18n.py check                               # falha se alguma frase estiver sem tradução
 WORKOUT_LANG=pt_BR cargo run --bin workout-desktop          # versão desktop (dados em ./workout-data ou WORKOUT_DATA_DIR)
 cargo run --example seed_demo -- workout-data/workout.db    # dados de exemplo
@@ -21,11 +22,13 @@ ANDROID_HOME=$HOME/Android/Sdk ./scripts/build-apk.sh       # APK em dist/
 cargo test --release --test bench -- --ignored --nocapture  # benchmark 100/1.000/10.000 sessões
 ```
 
-## Organização
-`ui/` (Slint: app.slint, bridge.slint, themes/, components/, screens/) · `src/app` (controlador) · `src/domain` ·
-`src/persistence` + `migrations/` · `src/training` · `src/history` · `src/calendar` · `src/import_export` ·
-`src/application` · `src/exercise_media` · `src/updater` · `src/i18n` · `src/platform` (JNI/desktop) ·
-`resources/i18n` (en, es) · `assets/` (marca e ilustrações SVG) · `docs/`.
+## Organização (workspace Cargo desde a 0.9.3)
+- Raiz = **`empeto-core`** (sem interface): `src/domain` · `src/persistence` + `migrations/` · `src/training` ·
+  `src/history` · `src/calendar` · `src/import_export` · `src/application` · `src/exercise_media` · `src/updater` ·
+  `src/i18n` · `src/format.rs` · `src/theme.rs` · `tests/`.
+- **`crates/empeto-ffi`**: fachada UniFFI para Kotlin. **`crates/empeto-slint`** (pacote `workout`): `ui/` (Slint),
+  `src/app` (controlador), `src/platform` (JNI/desktop). **`android-app/`**: Gradle, beta Kotlin + Compose.
+- `android/` (manifesto/Java da versão Slint) · `resources/i18n` (en, es) · `assets/` · `docs/`.
 
 ## Regras do projeto
 - **Dados**: nunca alterar o schema sem nova migração em `migrations/` (não editar as antigas) + teste.
@@ -54,4 +57,4 @@ cargo test --release --test bench -- --ignored --nocapture  # benchmark 100/1.00
 ## Pendências conhecidas
 - Validar no celular: atualizador, widget, gestos, backup automático, vibração, e-mail, compartilhar, vídeo, WellHub.
 - Reinstalação única 0.9.1 → 0.9.2 (chave temporária → chave fixa): backup em arquivo, desinstalar, instalar, restaurar.
-- Migração Kotlin: decisões aprovadas em 29/11/2026 (docs/DECISOES.md); próxima etapa M0 (workspace em 3 crates).
+- Migração Kotlin: decisões aprovadas em 29/11/2026 (docs/DECISOES.md). M0 feita na 0.9.3; próxima: M1 (fachada de leitura completa + fixture 0.9.1).

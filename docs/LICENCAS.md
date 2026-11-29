@@ -32,6 +32,9 @@ MIT/Apache. O único componente com GPL é o Slint (com as alternativas acima).
 
 ## Outros componentes
 
+- **UniFFI** (Mozilla, MPL-2.0): gera a fachada Kotlin do núcleo (`crates/empeto-ffi`). Compatível com GPL-3.0.
+- **JNA** (`net.java.dev.jna:jna`, beta Kotlin): oferecido sob Apache-2.0 ou LGPL-2.1; o EMPETO usa a Apache-2.0.
+- **AndroidX / Jetpack Compose / Material 3** (beta Kotlin): Apache-2.0.
 - **SQLite**: domínio público (embutido via `rusqlite`/`libsqlite3-sys`).
 - **Fontes do sistema**: o app usa as fontes do Android; nenhuma fonte é distribuída no APK.
 - **Ícones e ilustrações**: desenhos próprios (traços SVG no código e em `assets/`).

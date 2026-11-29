@@ -25,3 +25,4 @@ pub mod persistence;
 pub mod training;
 pub mod updater;
 pub mod format;
+pub mod theme;
