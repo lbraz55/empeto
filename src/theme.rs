@@ -19,6 +19,22 @@ pub const MAX_NAME_CHARS: usize = 60;
 pub const CORNER_MAX_DP: u32 = 28;
 /// Contraste mínimo (WCAG 2.x) da cor de destaque usada como texto sobre o fundo.
 pub const MIN_TEXT_CONTRAST: f64 = 4.5;
+/// Contraste mínimo no modo "contraste alto" (WCAG AAA).
+pub const HIGH_TEXT_CONTRAST: f64 = 7.0;
+/// Preferência antiga da versão Slint (claro/escuro/sistema), mantida em sincronia com `base`.
+pub const PREF_LEGACY_THEME: &str = "ui.theme";
+
+/// Paletas prontas: (id, nome exibido com `tr()`, cor-semente). A cor exibida é ajustada por `accent_on`.
+pub const PALETTES: [(&str, &str, &str); 8] = [
+    ("blue", "Azul", "#2563EB"),
+    ("green", "Verde", "#16A34A"),
+    ("red", "Vermelho", "#DC2626"),
+    ("purple", "Roxo", "#7C3AED"),
+    ("orange", "Laranja", "#EA580C"),
+    ("pink", "Rosa", "#DB2777"),
+    ("cyan", "Ciano", "#0891B2"),
+    ("amber", "Âmbar", "#D97706"),
+];
 
 /// Fundos de referência de cada base, usados para conferir o contraste do destaque.
 pub const BG_LIGHT: Rgb = Rgb(0xFF, 0xFF, 0xFF);
@@ -198,13 +214,41 @@ pub fn contrast_ratio(a: Rgb, b: Rgb) -> f64 {
     (hi + 0.05) / (lo + 0.05)
 }
 
-/// Fundos em que o destaque precisa ser legível para a base escolhida.
-fn backgrounds(base: Base) -> &'static [Rgb] {
-    match base {
-        Base::Light => &[BG_LIGHT],
-        Base::Dark => &[BG_DARK],
-        Base::Amoled => &[BG_AMOLED],
-        Base::System => &[BG_LIGHT, BG_DARK],
+fn mix(a: Rgb, b: Rgb, t: f64) -> Rgb {
+    let m = |x: u8, y: u8| (x as f64 + (y as f64 - x as f64) * t).round() as u8;
+    Rgb(m(a.0, b.0), m(a.1, b.1), m(a.2, b.2))
+}
+
+/// Ajusta `seed` em direção ao preto (fundo claro) ou ao branco (fundo escuro), em passos de 5%, até ter o
+/// contraste mínimo com `bg`. O matiz fica perceptível; uma cor já legível não muda.
+pub fn readable_on(seed: Rgb, bg: Rgb, min: f64) -> Rgb {
+    let target = if luminance(bg) > 0.5 { Rgb(0, 0, 0) } else { Rgb(255, 255, 255) };
+    (0..=20).map(|i| mix(seed, target, i as f64 / 20.0)).find(|c| contrast_ratio(*c, bg) >= min).unwrap_or(target)
+}
+
+pub fn to_hex(c: Rgb) -> String {
+    format!("#{:02X}{:02X}{:02X}", c.0, c.1, c.2)
+}
+
+/// Fundo de referência da base no modo claro (`dark = false`) ou escuro.
+pub fn background_of(base: Base, dark: bool) -> Rgb {
+    match (base, dark) {
+        (Base::Amoled, _) => BG_AMOLED,
+        (Base::Light, _) => BG_LIGHT,
+        (Base::Dark, _) => BG_DARK,
+        (Base::System, d) => if d { BG_DARK } else { BG_LIGHT },
+    }
+}
+
+/// Cor de destaque que a interface deve usar no modo claro ou escuro: legível sobre o fundo da base
+/// (4,5:1, ou 7:1 com contraste alto). Monocromático = preto no claro e branco no escuro.
+/// Com `wallpaper`, é a alternativa para Android < 12 (no 12+ a interface usa as cores do sistema).
+pub fn accent_on(t: &ThemeSpec, dark: bool) -> Rgb {
+    let bg = background_of(t.base, dark);
+    let min = if t.contrast == Contrast::High { HIGH_TEXT_CONTRAST } else { MIN_TEXT_CONTRAST };
+    match t.accent.color.as_deref().and_then(parse_hex) {
+        Some(seed) if t.accent.source != AccentSource::Mono => readable_on(seed, bg, min),
+        _ => if luminance(bg) > 0.5 { Rgb(0, 0, 0) } else { Rgb(255, 255, 255) },
     }
 }
 
@@ -212,7 +256,8 @@ fn invalid(msg: &str) -> AppError {
     AppError::Validation(msg.to_string())
 }
 
-/// Confere e normaliza um tema: formato e versão, nome, cores, limites e contraste mínimo do destaque.
+/// Confere e normaliza um tema: formato e versão, nome, cores e limites. O contraste do destaque não
+/// recusa a cor: `accent_on` ajusta a cor exibida (com "seguir sistema" nenhuma cor serve ao claro e ao escuro).
 /// Erros explicáveis ao usuário viram `AppError::Validation` (traduzida); excessos simples são ajustados
 /// (cantos acima do máximo, listas longas, espaços no nome).
 pub fn validate(mut t: ThemeSpec) -> AppResult<ThemeSpec> {
@@ -233,14 +278,8 @@ pub fn validate(mut t: ThemeSpec) -> AppResult<ThemeSpec> {
         AccentSource::Palette | AccentSource::Custom | AccentSource::Wallpaper => {
             let needs = t.accent.source != AccentSource::Wallpaper;
             match t.accent.color.as_deref().map(parse_hex) {
-                Some(Some(c)) => {
-                    if backgrounds(t.base).iter().any(|bg| contrast_ratio(c, *bg) < MIN_TEXT_CONTRAST) {
-                        return Err(invalid(
-                            tr("A cor de destaque tem pouco contraste com o fundo. Escolha uma cor mais clara ou mais escura."),
-                        ));
-                    }
-                    t.accent.color = Some(t.accent.color.unwrap().to_ascii_uppercase());
-                }
+                // A semente é aceita como está; a cor exibida sai de `accent_on`, sempre legível.
+                Some(Some(_)) => t.accent.color = Some(t.accent.color.unwrap().to_ascii_uppercase()),
                 Some(None) => return Err(invalid(tr("Cor inválida: use o formato #RRGGBB."))),
                 None if needs => return Err(invalid(tr("Escolha uma cor de destaque."))),
                 None => {}
@@ -290,19 +329,33 @@ pub fn export_json(t: &ThemeSpec) -> String {
     serde_json::to_string_pretty(t).unwrap_or_default()
 }
 
-/// Tema ativo (padrão EMPETO se nunca foi alterado ou se o valor salvo estiver inválido).
+/// Tema ativo. Sem tema salvo (ou com valor inválido), parte do padrão EMPETO com a base escolhida na versão
+/// Slint (`ui.theme`), para ninguém perder a escolha de claro/escuro ao trocar de interface.
 pub fn current(db: &Db) -> AppResult<ThemeSpec> {
-    Ok(db
-        .get_pref(PREF_CURRENT)?
-        .and_then(|j| serde_json::from_str(&j).ok())
-        .and_then(|t| validate(t).ok())
-        .unwrap_or_default())
+    if let Some(t) = db.get_pref(PREF_CURRENT)?.and_then(|j| serde_json::from_str(&j).ok()).and_then(|t| validate(t).ok()) {
+        return Ok(t);
+    }
+    let base = match db.get_pref(PREF_LEGACY_THEME)?.as_deref() {
+        Some("light") => Base::Light,
+        Some("dark") => Base::Dark,
+        _ => Base::System,
+    };
+    Ok(ThemeSpec { base, ..Default::default() })
 }
 
-/// Valida e grava o tema ativo; devolve a versão normalizada que deve ser aplicada.
+/// Valida e grava o tema ativo; devolve a versão normalizada que deve ser aplicada. Também atualiza
+/// `ui.theme` (AMOLED vira "escuro" na versão Slint).
 pub fn set_current(db: &Db, t: ThemeSpec) -> AppResult<ThemeSpec> {
     let t = validate(t)?;
+    let legacy = match t.base {
+        Base::System => "system",
+        Base::Light => "light",
+        Base::Dark | Base::Amoled => "dark",
+    };
+    let tx = db.conn.unchecked_transaction()?;
     db.set_pref(PREF_CURRENT, &serde_json::to_string(&t)?)?;
+    db.set_pref(PREF_LEGACY_THEME, legacy)?;
+    tx.commit()?;
     Ok(t)
 }
 
@@ -376,14 +429,40 @@ mod tests {
     }
 
     #[test]
-    fn accent_needs_minimum_contrast_for_every_background_of_the_base() {
-        assert!(validate(custom(Base::Light, "#1E5AA8")).is_ok());
-        // Amarelo claro some no fundo branco.
-        assert!(matches!(validate(custom(Base::Light, "#FFE066")), Err(AppError::Validation(_))));
-        assert!(validate(custom(Base::Dark, "#FFE066")).is_ok());
-        // "Seguir sistema" precisa servir nos dois fundos: cinza médio não serve em nenhum dos dois o bastante.
-        assert!(validate(custom(Base::System, "#808080")).is_err());
-        assert!(validate(custom(Base::Amoled, "#4D4D4D")).is_err());
+    fn displayed_accent_is_always_readable_and_keeps_good_colors() {
+        // Azul escuro já é legível no claro: não muda.
+        let t = validate(custom(Base::Light, "#1E5AA8")).unwrap();
+        assert_eq!(to_hex(accent_on(&t, false)), "#1E5AA8");
+        // Amarelo claro no fundo branco é escurecido até 4,5:1; no escuro continua amarelo.
+        let t = validate(custom(Base::System, "#FFE066")).unwrap();
+        let light = accent_on(&t, false);
+        assert!(contrast_ratio(light, BG_LIGHT) >= MIN_TEXT_CONTRAST);
+        assert!(light.0 > light.2, "continua puxando para o amarelo: {}", to_hex(light));
+        assert_eq!(to_hex(accent_on(&t, true)), "#FFE066");
+        // Contraste alto exige 7:1; AMOLED usa o preto como fundo nos dois modos.
+        let mut hc = custom(Base::Amoled, "#4D4D4D");
+        hc.contrast = Contrast::High;
+        assert!(contrast_ratio(accent_on(&validate(hc).unwrap(), false), BG_AMOLED) >= HIGH_TEXT_CONTRAST);
+        // Monocromático: preto no claro, branco no escuro.
+        assert_eq!(to_hex(accent_on(&ThemeSpec::default(), false)), "#000000");
+        assert_eq!(to_hex(accent_on(&ThemeSpec::default(), true)), "#FFFFFF");
+        // Todas as paletas prontas ficam legíveis nos três fundos.
+        for (_, _, hex) in PALETTES {
+            for bg in [BG_LIGHT, BG_DARK, BG_AMOLED] {
+                assert!(contrast_ratio(readable_on(parse_hex(hex).unwrap(), bg, MIN_TEXT_CONTRAST), bg) >= MIN_TEXT_CONTRAST);
+            }
+        }
+    }
+
+    #[test]
+    fn theme_inherits_and_updates_the_slint_light_dark_choice() {
+        let db = Db::open_in_memory().unwrap();
+        db.set_pref(PREF_LEGACY_THEME, "dark").unwrap();
+        assert_eq!(current(&db).unwrap().base, Base::Dark, "quem escolheu escuro na 0.9.x continua no escuro");
+        set_current(&db, ThemeSpec { base: Base::Amoled, ..Default::default() }).unwrap();
+        assert_eq!(db.get_pref(PREF_LEGACY_THEME).unwrap().as_deref(), Some("dark"));
+        set_current(&db, ThemeSpec { base: Base::Light, ..Default::default() }).unwrap();
+        assert_eq!(db.get_pref(PREF_LEGACY_THEME).unwrap().as_deref(), Some("light"));
     }
 
     #[test]
